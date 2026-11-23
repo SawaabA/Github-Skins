@@ -1,46 +1,53 @@
-# GitHub Desktop Glass
+# GitHub Desktop Skin Reactor
 
-A reversible glassmorphism skin for GitHub Desktop on Windows.
+A local Astro studio for previewing and installing custom GitHub Desktop skins. Pick one of four visual systems, add an optional image or animated GIF, tune its placement, and install the result without manually editing GitHub Desktop files.
 
-The skin gives the dark theme translucent panels, soft violet and cyan light,
-subtle borders, rounded controls, and calmer diff colors. It only changes
-GitHub Desktop's `renderer.css`; it does not touch repositories, Git settings,
-credentials, or account data.
+## Included skins
 
-## Install
+- **Ember Bloom** — smoked glass over an original mineral-orange artwork.
+- **Violet Static** — cool violet glass with a restrained electric signal.
+- **Acid Moss** — dense olive surfaces with a chartreuse accent.
+- **Paper Signal** — a bright editorial skin built from paper, ink, and red.
 
-1. Close GitHub Desktop.
-2. Open PowerShell in this folder.
-3. Run:
-
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install
-   ```
-
-4. Open GitHub Desktop and select **File > Options > Appearance > Dark**.
-
-The installer finds the newest installed version of GitHub Desktop and creates
-an untouched backup beside its stylesheet before applying the skin.
-
-## Check or remove
+## Run the studio
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Status
-powershell -NoProfile -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Uninstall
+npm.cmd install
+$env:ASTRO_TELEMETRY_DISABLED='1'
+npm.cmd run dev
 ```
 
-## After a GitHub Desktop update
+Open <http://127.0.0.1:4321>. The server binds to localhost only.
 
-Updates install into a new version folder, so the skin may disappear. Close the
-app and run the install command again. The script will automatically target the
-newest version.
+The media layer accepts PNG, JPEG, WebP, and animated GIF files up to 12 MB. You can change opacity, blur, position, and fit before installing. The installer backs up GitHub Desktop's renderer stylesheet, applies the selected skin, and copies custom media into a local assets folder. Restart GitHub Desktop after installing and use its dark appearance for the dark skins.
 
-## Notes
+## PowerShell installer
 
-- This is an unofficial visual modification and is not endorsed by GitHub.
-- The effect is contained inside the app window. GitHub Desktop does not expose
-  native Windows backdrop materials, so the skin simulates depth with layered
-  translucency and blur.
-- `-Force` allows patching while GitHub Desktop is open, but a full restart is
-  still required before the new style appears.
+Install directly from a terminal:
 
+```powershell
+powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme ember-bloom
+```
+
+With your own image or GIF:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme ember-bloom -MediaPath "C:\path\to\background.gif" -MediaOpacity 48 -MediaPosition center -MediaFit cover
+```
+
+Other commands:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Status
+powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Uninstall
+```
+
+Theme IDs: `ember-bloom`, `violet-static`, `acid-moss`, and `paper-signal`.
+
+## Updating GitHub Desktop
+
+GitHub Desktop updates replace its bundled renderer files. If a skin disappears after an update, open the studio and install it again. The script automatically targets the newest installed GitHub Desktop version and creates a backup before patching.
+
+## Development note
+
+This project is pinned to Astro 6 because the current machine uses Node 22.13.1. Keep the studio local. Before exposing it on a network, upgrade Node to at least 22.23.4, move to Astro 7, and re-run `npm audit`; the Astro 6 dependency tree currently reports three advisories.

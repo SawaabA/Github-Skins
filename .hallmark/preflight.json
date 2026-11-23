@@ -1,0 +1,7 @@
+{
+  "date": "2026-11-23",
+  "scope": "app screen",
+  "preserved": ["Existing PowerShell installer and backup behavior", "Current installed skin", "Local-only workflow"],
+  "introduced": ["Astro 6 theme studio", "Four visual systems", "Live preview", "Optional image and GIF layer", "Validated local install endpoint"],
+  "system": {"framework": "Astro 6.4.8", "displayFont": "Syne Variable", "bodyFont": "Manrope Variable", "palette": "OKLCH tokens", "motion": "CSS with reduced-motion fallback"}
+}

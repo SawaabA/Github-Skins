@@ -1,0 +1,18 @@
+[
+  {
+    "date": "2026-11-23",
+    "scope": "app",
+    "shape": "app screen",
+    "theme": "custom",
+    "genre": "atmospheric",
+    "job": "try",
+    "idea": "A theme reactor transforms one large GitHub Desktop stage instead of selling templates.",
+    "signature": "One live GitHub Desktop stage",
+    "axes": ["dark", "geometric", "chromatic-orange"],
+    "imagery": "Product sample, generated Ember Bloom artwork, optional user media",
+    "finishReview": "ship",
+    "lint": "0 FAIL; one confirmed warning on an intentionally disabled preview control",
+    "prompt": "Use case: stylized concept background for a GitHub Desktop skin. Create an abstract wide cinematic texture called Ember Bloom: layered smoked-glass sheets, mineral striations, vermilion-orange light in the lower right, and a quiet dark center-left. Use carbon, deep charcoal, oxidized orange, and bone. No purple, blue, cyan, text, logos, watermark, people, screens, stars, neon city, or grid.",
+    "imageMode": "built-in image generation"
+  }
+]

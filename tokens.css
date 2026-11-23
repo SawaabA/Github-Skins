@@ -36,6 +36,7 @@
   --color-rule: oklch(35% 0.028 48);
   --color-accent: oklch(68% 0.19 43);
   --color-accent-ink: oklch(16% 0.02 43);
+  --color-deep-ink: oklch(8% 0.012 43);
   --color-focus: oklch(72% 0.2 43);
   --color-error: oklch(62% 0.19 27);
   --color-success: oklch(72% 0.13 150);
@@ -80,8 +81,8 @@
   --preview-line: oklch(72% 0.055 55 / 0.22);
   --preview-text: oklch(94% 0.015 72);
   --preview-muted: oklch(74% 0.03 63);
-  --preview-accent: oklch(69% 0.2 43);
-  --preview-accent-ink: oklch(11% 0.02 43);
+  --preview-accent: oklch(74% 0.18 43);
+  --preview-accent-ink: oklch(7% 0.015 43);
   --preview-media: url("/assets/ember-bloom.png");
   --preview-media-opacity: 0.48;
   --preview-radius: 8px;
