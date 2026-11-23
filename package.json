@@ -1,0 +1,21 @@
+{
+  "name": "github-desktop-skin-reactor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/node": "latest",
+    "@fontsource-variable/manrope": "latest",
+    "@fontsource-variable/syne": "latest",
+    "astro": "latest"
+  },
+  "devDependencies": {
+    "@astrojs/check": "latest",
+    "typescript": "latest"
+  }
+}
