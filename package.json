@@ -9,13 +9,18 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/node": "latest",
+    "@astrojs/node": "10.1.4",
     "@fontsource-variable/manrope": "latest",
     "@fontsource-variable/syne": "latest",
-    "astro": "latest"
+    "astro": "6.4.8"
   },
   "devDependencies": {
-    "@astrojs/check": "latest",
+    "@astrojs/check": "0.9.7",
+    "@types/node": "latest",
     "typescript": "latest"
+  },
+  "overrides": {
+    "sharp": "0.35.5",
+    "unifont": "0.7.4"
   }
 }

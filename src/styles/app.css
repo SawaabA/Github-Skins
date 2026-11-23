@@ -5,88 +5,9 @@
 @import url("../../tokens.css");
 @import url("../../base.css");
 
-.desktop-preview[data-theme="ember-bloom"] {
-  --preview-canvas: oklch(13% 0.025 45);
-  --preview-canvas-2: oklch(18% 0.035 42);
-  --preview-panel: oklch(16% 0.025 45 / 0.78);
-  --preview-panel-strong: oklch(12% 0.02 45 / 0.9);
-  --preview-line: oklch(72% 0.055 55 / 0.22);
-  --preview-text: oklch(94% 0.015 72);
-  --preview-muted: oklch(74% 0.03 63);
-  --preview-accent: oklch(69% 0.2 43);
-  --preview-accent-ink: oklch(17% 0.025 43);
-  --preview-media: url("/assets/ember-bloom.png");
-  --preview-media-opacity: 0.48;
-  --preview-radius: 8px;
-}
-
-.desktop-preview[data-theme="violet-static"] {
-  --preview-canvas: oklch(15% 0.035 285);
-  --preview-canvas-2: oklch(20% 0.05 282);
-  --preview-panel: oklch(18% 0.04 282 / 0.82);
-  --preview-panel-strong: oklch(13% 0.03 282 / 0.92);
-  --preview-line: oklch(77% 0.09 285 / 0.22);
-  --preview-text: oklch(94% 0.018 285);
-  --preview-muted: oklch(72% 0.045 280);
-  --preview-accent: oklch(70% 0.17 302);
-  --preview-accent-ink: oklch(17% 0.03 302);
-  --preview-media: none;
-  --preview-media-opacity: 0;
-  --preview-radius: 12px;
-}
-
-.desktop-preview[data-theme="acid-moss"] {
-  --preview-canvas: oklch(16% 0.035 126);
-  --preview-canvas-2: oklch(21% 0.048 126);
-  --preview-panel: oklch(18% 0.04 126 / 0.94);
-  --preview-panel-strong: oklch(13% 0.03 126 / 0.96);
-  --preview-line: oklch(75% 0.09 126 / 0.23);
-  --preview-text: oklch(94% 0.025 115);
-  --preview-muted: oklch(72% 0.05 116);
-  --preview-accent: oklch(84% 0.2 118);
-  --preview-accent-ink: oklch(18% 0.04 126);
-  --preview-media: none;
-  --preview-media-opacity: 0;
-  --preview-radius: 2px;
-}
-
-.desktop-preview[data-theme="paper-signal"] {
-  --preview-canvas: oklch(94% 0.012 72);
-  --preview-canvas-2: oklch(89% 0.016 72);
-  --preview-panel: oklch(97% 0.009 72 / 0.94);
-  --preview-panel-strong: oklch(91% 0.014 72 / 0.96);
-  --preview-line: oklch(31% 0.025 30 / 0.26);
-  --preview-text: oklch(20% 0.025 30);
-  --preview-muted: oklch(43% 0.025 35);
-  --preview-accent: oklch(57% 0.2 28);
-  --preview-accent-ink: oklch(96% 0.012 72);
-  --preview-media: none;
-  --preview-media-opacity: 0;
-  --preview-radius: 0px;
-}
-
-[data-swatch="ember-bloom"] {
-  --swatch-a: oklch(16% 0.025 45);
-  --swatch-b: oklch(69% 0.2 43);
-  --swatch-c: oklch(87% 0.045 70);
-}
-
-[data-swatch="violet-static"] {
-  --swatch-a: oklch(17% 0.04 282);
-  --swatch-b: oklch(70% 0.17 302);
-  --swatch-c: oklch(80% 0.09 245);
-}
-
-[data-swatch="acid-moss"] {
-  --swatch-a: oklch(18% 0.04 126);
-  --swatch-b: oklch(84% 0.2 118);
-  --swatch-c: oklch(74% 0.08 90);
-}
-
-[data-swatch="paper-signal"] {
-  --swatch-a: oklch(94% 0.012 72);
-  --swatch-b: oklch(20% 0.025 30);
-  --swatch-c: oklch(57% 0.2 28);
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
@@ -227,12 +148,13 @@ button[aria-busy="true"] {
   gap: var(--space-sm);
   align-items: center;
   width: 100%;
-  min-height: 64px;
-  padding: var(--space-xs);
+  min-height: 48px;
+  padding: var(--space-2xs);
   border: var(--rule-hair) solid var(--color-transparent);
   border-radius: var(--radius-panel);
   background: var(--color-transparent);
   text-align: left;
+  white-space: nowrap;
   transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
@@ -249,7 +171,7 @@ button[aria-busy="true"] {
   display: flex;
   align-items: stretch;
   width: 52px;
-  height: 44px;
+  height: 36px;
   overflow: clip;
   border-radius: calc(var(--radius-panel) - var(--space-2xs));
   outline: var(--rule-hair) solid color-mix(in oklch, var(--color-ink) 12%, var(--color-transparent));
@@ -276,11 +198,13 @@ button[aria-busy="true"] {
 
 .theme-copy strong {
   font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
 .theme-copy small {
-  color: var(--color-muted);
+  color: var(--color-ink-2);
   font-size: var(--text-xs);
+  white-space: nowrap;
 }
 
 .stage-column {
@@ -516,7 +440,7 @@ button[aria-busy="true"] {
   border: 0;
   border-radius: var(--preview-radius);
   background: var(--preview-accent);
-  color: var(--preview-accent-ink);
+  color: var(--preview-canvas);
   font-size: var(--text-xs);
   font-weight: 700;
 }

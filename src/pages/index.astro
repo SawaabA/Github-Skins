@@ -12,6 +12,7 @@ import '../styles/app.css';
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content="Preview and install custom visual skins for GitHub Desktop." />
     <title>Skin Reactor for GitHub Desktop</title>
+    <style is:global>html, body { overflow-x: clip; }</style>
   </head>
   <body>
     <a class="skip-link" href="#studio">Skip to theme studio</a>
@@ -40,13 +41,14 @@ import '../styles/app.css';
               role="radio"
               aria-checked={index === 0 ? 'true' : 'false'}
               data-theme-choice={theme.id}
+              data-theme-name={theme.name}
+              data-theme-description={theme.description}
             >
               <span class="theme-swatch" data-swatch={theme.id} aria-hidden="true">
                 <i></i><i></i><i></i>
               </span>
               <span class="theme-copy">
                 <strong>{theme.name}</strong>
-                <small>{theme.material}</small>
               </span>
             </button>
           ))}
@@ -129,8 +131,8 @@ import '../styles/app.css';
               <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <span><strong>Add image or GIF</strong><small>PNG, JPEG, WebP or GIF, up to 12 MB</small></span>
+            <input class="visually-hidden" id="media-file" name="media" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
           </label>
-          <input class="visually-hidden" id="media-file" name="media" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
 
           <div class="control-group">
             <div class="control-label"><label for="media-opacity">Media opacity</label><output for="media-opacity" data-opacity-output>48%</output></div>
@@ -161,35 +163,39 @@ import '../styles/app.css';
       </aside>
     </main>
 
-    <script define:vars={{ themes }}>
-      const choices = [...document.querySelectorAll('[data-theme-choice]')];
-      const preview = document.querySelector('[data-preview]');
-      const title = document.querySelector('#preview-title');
-      const description = document.querySelector('#preview-description');
-      const form = document.querySelector('[data-install-form]');
-      const fileInput = document.querySelector('#media-file');
-      const fileDrop = document.querySelector('[data-file-drop]');
-      const opacity = document.querySelector('#media-opacity');
-      const blur = document.querySelector('#media-blur');
-      const position = document.querySelector('#media-position');
-      const fit = document.querySelector('#media-fit');
-      const status = document.querySelector('[data-form-status]');
-      const installButton = document.querySelector('[data-install-button]');
-      const fullscreenButton = document.querySelector('[data-fullscreen]');
-      let activeTheme = themes[0].id;
+    <script>
+      const choices = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')];
+      const preview = document.querySelector<HTMLDivElement>('[data-preview]')!;
+      const title = document.querySelector<HTMLElement>('#preview-title')!;
+      const description = document.querySelector<HTMLElement>('#preview-description')!;
+      const form = document.querySelector<HTMLFormElement>('[data-install-form]')!;
+      const fileInput = document.querySelector<HTMLInputElement>('#media-file')!;
+      const fileDrop = document.querySelector<HTMLLabelElement>('[data-file-drop]')!;
+      const fileName = fileDrop.querySelector<HTMLElement>('strong')!;
+      const fileMeta = fileDrop.querySelector<HTMLElement>('small')!;
+      const opacity = document.querySelector<HTMLInputElement>('#media-opacity')!;
+      const blur = document.querySelector<HTMLInputElement>('#media-blur')!;
+      const position = document.querySelector<HTMLSelectElement>('#media-position')!;
+      const fit = document.querySelector<HTMLSelectElement>('#media-fit')!;
+      const opacityOutput = document.querySelector<HTMLOutputElement>('[data-opacity-output]')!;
+      const blurOutput = document.querySelector<HTMLOutputElement>('[data-blur-output]')!;
+      const status = document.querySelector<HTMLElement>('[data-form-status]')!;
+      const installButton = document.querySelector<HTMLButtonElement>('[data-install-button]')!;
+      const fullscreenButton = document.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
+      let activeTheme = choices[0]?.dataset.themeChoice ?? 'ember-bloom';
       let mediaUrl = '';
 
-      const setTheme = (id) => {
-        const theme = themes.find((item) => item.id === id);
-        if (!theme) return;
+      const setTheme = (id: string) => {
+        const choice = choices.find((item) => item.dataset.themeChoice === id);
+        if (!choice) return;
         activeTheme = id;
         preview.dataset.theme = id;
-        title.textContent = theme.name;
-        description.textContent = theme.description;
+        title.textContent = choice.dataset.themeName ?? id;
+        description.textContent = choice.dataset.themeDescription ?? '';
         choices.forEach((choice) => choice.setAttribute('aria-checked', String(choice.dataset.themeChoice === id)));
       };
 
-      choices.forEach((choice) => choice.addEventListener('click', () => setTheme(choice.dataset.themeChoice)));
+      choices.forEach((choice) => choice.addEventListener('click', () => setTheme(choice.dataset.themeChoice ?? 'ember-bloom')));
 
       fileInput.addEventListener('change', () => {
         const file = fileInput.files?.[0];
@@ -198,8 +204,8 @@ import '../styles/app.css';
         mediaUrl = URL.createObjectURL(file);
         preview.style.setProperty('--custom-media', `url("${mediaUrl}")`);
         preview.classList.add('has-custom-media');
-        fileDrop.querySelector('strong').textContent = file.name;
-        fileDrop.querySelector('small').textContent = `${Math.ceil(file.size / 1024)} KB selected`;
+        fileName.textContent = file.name;
+        fileMeta.textContent = `${Math.ceil(file.size / 1024)} KB selected`;
         status.textContent = 'The custom media is visible in the preview.';
       });
 
@@ -208,8 +214,8 @@ import '../styles/app.css';
         preview.style.setProperty('--media-blur-live', `${blur.value}px`);
         preview.style.setProperty('--media-position-live', position.value);
         preview.style.setProperty('--media-fit-live', fit.value);
-        document.querySelector('[data-opacity-output]').textContent = `${opacity.value}%`;
-        document.querySelector('[data-blur-output]').textContent = `${blur.value} px`;
+        opacityOutput.textContent = `${opacity.value}%`;
+        blurOutput.textContent = `${blur.value} px`;
       };
       [opacity, blur, position, fit].forEach((control) => control.addEventListener('input', syncMedia));
 

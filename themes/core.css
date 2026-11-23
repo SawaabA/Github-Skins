@@ -1,0 +1,211 @@
+body.theme-dark {
+  --text-color: var(--skin-text);
+  --text-secondary-color: var(--skin-muted);
+  --text-secondary-color-muted: var(--skin-muted-soft);
+  --background-color: var(--skin-canvas);
+  --box-background-color: var(--skin-panel);
+  --box-alt-background-color: var(--skin-panel-alt);
+  --box-border-color: var(--skin-line);
+  --box-border-contrast-color: var(--skin-line-strong);
+  --box-border-accent-color: var(--skin-accent);
+  --box-selected-background-color: var(--skin-selection);
+  --box-hover-background-color: var(--skin-hover);
+  --box-selected-active-background-color: var(--skin-accent);
+  --box-selected-active-text-color: var(--skin-accent-ink);
+  --list-item-hover-background-color: var(--skin-hover);
+  --button-background: var(--skin-accent);
+  --button-hover-background: var(--skin-accent-hover);
+  --button-text-color: var(--skin-accent-ink);
+  --button-focus-border-color: var(--skin-focus);
+  --secondary-button-background: var(--skin-panel-alt);
+  --secondary-button-hover-background: var(--skin-hover);
+  --secondary-button-border-color: var(--skin-line-strong);
+  --secondary-button-hover-border-color: var(--skin-focus);
+  --link-button-color: var(--skin-link);
+  --link-button-hover-color: var(--skin-link-hover);
+  --focus-color: var(--skin-focus);
+  --accent-color: var(--skin-accent);
+  --toolbar-background-color: var(--skin-toolbar);
+  --toolbar-border-color: var(--skin-line);
+  --toolbar-button-hover-background-color: var(--skin-hover);
+  --toolbar-button-focus-background-color: var(--skin-selection);
+  --toolbar-button-active-background-color: var(--skin-selection);
+  --tab-bar-background-color: var(--skin-panel);
+  --tab-bar-hover-background-color: var(--skin-hover);
+  --tab-bar-active-color: var(--skin-accent);
+  --app-menu-pane-background-color: var(--skin-panel-strong);
+  --overlay-background-color: var(--skin-overlay);
+  --tooltip-background-color: var(--skin-panel-strong);
+  --toast-notification-background-color: var(--skin-panel-strong);
+  --base-box-shadow: var(--skin-shadow);
+  --shadow-color: var(--skin-shadow-color);
+  --border-radius: var(--skin-radius);
+  --outlined-border-radius: var(--skin-radius-small);
+  --diff-gutter-background-color: var(--skin-code);
+  --diff-border-color: var(--skin-line);
+  --diff-add-background-color: var(--skin-add);
+  --diff-add-gutter-background-color: var(--skin-add-gutter);
+  --diff-delete-background-color: var(--skin-delete);
+  --diff-delete-gutter-background-color: var(--skin-delete-gutter);
+  --diff-hunk-background-color: var(--skin-hunk);
+  --diff-hunk-gutter-background-color: var(--skin-hunk-gutter);
+  --scroll-bar-thumb-background-color: var(--skin-scroll);
+  --scroll-bar-thumb-background-color-active: var(--skin-scroll-active);
+}
+
+body.theme-dark,
+body.theme-dark #desktop-app-container,
+body.theme-dark #desktop-app-chrome {
+  background: var(--skin-canvas) !important;
+}
+
+body.theme-dark #desktop-app-container {
+  position: relative;
+  isolation: isolate;
+}
+
+body.theme-dark #desktop-app-container::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background-image: var(--skin-media);
+  background-position: var(--skin-media-position);
+  background-repeat: no-repeat;
+  background-size: var(--skin-media-fit);
+  filter: blur(var(--skin-media-blur));
+  opacity: var(--skin-media-opacity);
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+body.theme-dark #desktop-app-title-bar,
+body.theme-dark #desktop-app-toolbar {
+  background: var(--skin-toolbar) !important;
+  border-color: var(--skin-line) !important;
+  backdrop-filter: blur(var(--skin-blur)) saturate(130%);
+}
+
+body.theme-dark #repository,
+body.theme-dark #desktop-app-contents,
+body.theme-dark .content-pane,
+body.theme-dark .composition-view,
+body.theme-dark #history,
+body.theme-dark #changes-list {
+  background-color: transparent !important;
+}
+
+body.theme-dark #repository-sidebar,
+body.theme-dark .file-list,
+body.theme-dark .changes-list-container,
+body.theme-dark .commit-box,
+body.theme-dark .panel,
+body.theme-dark .branches-container-panel,
+body.theme-dark .copilot-commit-panel {
+  background: var(--skin-panel) !important;
+  border-color: var(--skin-line) !important;
+  backdrop-filter: blur(var(--skin-blur)) saturate(125%);
+}
+
+body.theme-dark .list-item,
+body.theme-dark .repository-list-item,
+body.theme-dark .branches-list-item,
+body.theme-dark .worktrees-list-item,
+body.theme-dark .account-list-item,
+body.theme-dark .clone-repository-list-item,
+body.theme-dark .copilot-model-list-item,
+body.theme-dark .button-component {
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+body.theme-dark .list-item.selected,
+body.theme-dark .repository-list-item.selected,
+body.theme-dark .branches-list-item.selected,
+body.theme-dark .worktrees-list-item.selected {
+  background: var(--skin-selection) !important;
+  box-shadow: inset 3px 0 0 var(--skin-accent);
+}
+
+body.theme-dark .button-component,
+body.theme-dark button,
+body.theme-dark input,
+body.theme-dark textarea,
+body.theme-dark select {
+  border-radius: var(--skin-radius-small);
+}
+
+body.theme-dark .button-component:not([aria-disabled="true"]):hover {
+  transform: translateY(-1px);
+}
+
+body.theme-dark input,
+body.theme-dark textarea,
+body.theme-dark select,
+body.theme-dark .text-field-component {
+  background-color: var(--skin-input) !important;
+  border-color: var(--skin-line-strong) !important;
+}
+
+body.theme-dark .popover-component,
+body.theme-dark .popover-content,
+body.theme-dark .toolbar-dropdown,
+body.theme-dark dialog,
+body.theme-dark .dialog-content,
+body.theme-dark .dialog-header,
+body.theme-dark .dialog-footer,
+body.theme-dark #app-menu-foldout {
+  background-color: var(--skin-panel-strong) !important;
+  border-color: var(--skin-line) !important;
+  backdrop-filter: blur(var(--skin-dialog-blur)) saturate(135%);
+}
+
+body.theme-dark dialog,
+body.theme-dark .popover-component,
+body.theme-dark .toolbar-dropdown,
+body.theme-dark #app-menu-foldout {
+  box-shadow: var(--skin-shadow) !important;
+}
+
+body.theme-dark dialog {
+  border: 1px solid var(--skin-line-strong) !important;
+  border-radius: var(--skin-radius) !important;
+  overflow: hidden;
+}
+
+body.theme-dark .tab-bar {
+  background: var(--skin-panel) !important;
+  border-color: var(--skin-line) !important;
+  backdrop-filter: blur(var(--skin-blur));
+}
+
+body.theme-dark .tab-bar-item.selected,
+body.theme-dark .tab-bar-item.active {
+  color: var(--skin-accent) !important;
+  box-shadow: inset 0 -2px 0 var(--skin-accent);
+}
+
+body.theme-dark .diff-container,
+body.theme-dark .CodeMirror,
+body.theme-dark .CodeMirror-gutters,
+body.theme-dark .commit-summary-description-container {
+  background-color: var(--skin-code) !important;
+}
+
+body.theme-dark ::selection {
+  background: var(--skin-selection-strong);
+  color: var(--skin-text);
+}
+
+body.theme-dark ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-dark .button-component,
+  body.theme-dark .list-item,
+  body.theme-dark .repository-list-item {
+    transition: none;
+  }
+}

@@ -61,7 +61,7 @@
   --radius-input: 8px;
   --radius-pill: 999px;
   --rule-hair: 1px;
-  --shadow-card: 0 18px 54px var(--color-shadow);
+  --shadow-card: none;
   --z-base: 1;
   --z-raised: 10;
   --z-dropdown: 100;
@@ -70,6 +70,90 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
+}
+
+.desktop-preview[data-theme="ember-bloom"] {
+  --preview-canvas: oklch(13% 0.025 45);
+  --preview-canvas-2: oklch(18% 0.035 42);
+  --preview-panel: oklch(16% 0.025 45 / 0.78);
+  --preview-panel-strong: oklch(12% 0.02 45 / 0.9);
+  --preview-line: oklch(72% 0.055 55 / 0.22);
+  --preview-text: oklch(94% 0.015 72);
+  --preview-muted: oklch(74% 0.03 63);
+  --preview-accent: oklch(69% 0.2 43);
+  --preview-accent-ink: oklch(11% 0.02 43);
+  --preview-media: url("/assets/ember-bloom.png");
+  --preview-media-opacity: 0.48;
+  --preview-radius: 8px;
+}
+
+.desktop-preview[data-theme="violet-static"] {
+  --preview-canvas: oklch(15% 0.035 285);
+  --preview-canvas-2: oklch(20% 0.05 282);
+  --preview-panel: oklch(18% 0.04 282 / 0.82);
+  --preview-panel-strong: oklch(13% 0.03 282 / 0.92);
+  --preview-line: oklch(77% 0.09 285 / 0.22);
+  --preview-text: oklch(94% 0.018 285);
+  --preview-muted: oklch(72% 0.045 280);
+  --preview-accent: oklch(70% 0.17 302);
+  --preview-accent-ink: oklch(17% 0.03 302);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 12px;
+}
+
+.desktop-preview[data-theme="acid-moss"] {
+  --preview-canvas: oklch(16% 0.035 126);
+  --preview-canvas-2: oklch(21% 0.048 126);
+  --preview-panel: oklch(18% 0.04 126 / 0.94);
+  --preview-panel-strong: oklch(13% 0.03 126 / 0.96);
+  --preview-line: oklch(75% 0.09 126 / 0.23);
+  --preview-text: oklch(94% 0.025 115);
+  --preview-muted: oklch(72% 0.05 116);
+  --preview-accent: oklch(84% 0.2 118);
+  --preview-accent-ink: oklch(18% 0.04 126);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 2px;
+}
+
+.desktop-preview[data-theme="paper-signal"] {
+  --preview-canvas: oklch(94% 0.012 72);
+  --preview-canvas-2: oklch(89% 0.016 72);
+  --preview-panel: oklch(97% 0.009 72 / 0.94);
+  --preview-panel-strong: oklch(91% 0.014 72 / 0.96);
+  --preview-line: oklch(31% 0.025 30 / 0.26);
+  --preview-text: oklch(20% 0.025 30);
+  --preview-muted: oklch(43% 0.025 35);
+  --preview-accent: oklch(57% 0.2 28);
+  --preview-accent-ink: oklch(96% 0.012 72);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 0px;
+}
+
+[data-swatch="ember-bloom"] {
+  --swatch-a: oklch(16% 0.025 45);
+  --swatch-b: oklch(69% 0.2 43);
+  --swatch-c: oklch(87% 0.045 70);
+}
+
+[data-swatch="violet-static"] {
+  --swatch-a: oklch(17% 0.04 282);
+  --swatch-b: oklch(70% 0.17 302);
+  --swatch-c: oklch(80% 0.09 245);
+}
+
+[data-swatch="acid-moss"] {
+  --swatch-a: oklch(18% 0.04 126);
+  --swatch-b: oklch(84% 0.2 118);
+  --swatch-c: oklch(74% 0.08 90);
+}
+
+[data-swatch="paper-signal"] {
+  --swatch-a: oklch(94% 0.012 72);
+  --swatch-b: oklch(20% 0.025 30);
+  --swatch-c: oklch(57% 0.2 28);
 }
 
 @media (max-width: 60rem) {
