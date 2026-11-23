@@ -1,0 +1,256 @@
+/* GITHUB-DESKTOP-GLASS:BEGIN */
+/*
+ * GitHub Desktop Glass
+ * Designed for the dark appearance in GitHub Desktop 3.7.x.
+ * Appended by GitHubSkin.ps1 so the original stylesheet stays recoverable.
+ */
+
+body.theme-dark {
+  --glass-ink: #eef3ff;
+  --glass-muted: #9ba9c7;
+  --glass-cyan: #67e8f9;
+  --glass-blue: #7aa2ff;
+  --glass-violet: #a78bfa;
+  --glass-panel: rgba(15, 20, 38, 0.72);
+  --glass-panel-strong: rgba(18, 24, 45, 0.88);
+  --glass-panel-soft: rgba(31, 39, 67, 0.46);
+  --glass-stroke: rgba(190, 210, 255, 0.14);
+  --glass-stroke-strong: rgba(167, 139, 250, 0.34);
+  --glass-shadow: 0 14px 38px rgba(0, 0, 0, 0.30);
+
+  --text-color: var(--glass-ink);
+  --text-secondary-color: var(--glass-muted);
+  --text-secondary-color-muted: #687694;
+  --background-color: transparent;
+  --box-background-color: var(--glass-panel);
+  --box-alt-background-color: rgba(35, 43, 72, 0.56);
+  --box-border-color: var(--glass-stroke);
+  --box-border-contrast-color: rgba(188, 204, 239, 0.27);
+  --box-border-accent-color: var(--glass-violet);
+  --box-selected-background-color: rgba(122, 162, 255, 0.18);
+  --box-hover-background-color: rgba(122, 162, 255, 0.11);
+  --box-selected-active-background-color: rgba(124, 92, 230, 0.58);
+  --box-selected-active-border-color: rgba(196, 181, 253, 0.48);
+  --list-item-hover-background-color: rgba(122, 162, 255, 0.10);
+  --list-item-selected-badge-background-color: rgba(167, 139, 250, 0.26);
+  --list-item-selected-active-badge-background-color: rgba(255, 255, 255, 0.86);
+
+  --button-background: #6f6bdd;
+  --button-hover-background: #7e7bea;
+  --button-focus-border-color: rgba(199, 210, 254, 0.75);
+  --secondary-button-background: rgba(39, 48, 78, 0.64);
+  --secondary-button-hover-background: rgba(54, 66, 104, 0.76);
+  --secondary-button-border-color: var(--glass-stroke);
+  --secondary-button-hover-border-color: rgba(190, 210, 255, 0.34);
+  --link-button-color: #91b8ff;
+  --link-button-hover-color: #b9d2ff;
+  --focus-color: #9f8cff;
+  --accent-color: var(--glass-cyan);
+
+  --toolbar-background-color: rgba(9, 13, 27, 0.72);
+  --toolbar-border-color: var(--glass-stroke);
+  --toolbar-button-hover-background-color: rgba(143, 160, 255, 0.12);
+  --toolbar-button-focus-background-color: rgba(143, 160, 255, 0.16);
+  --toolbar-button-active-background-color: rgba(167, 139, 250, 0.18);
+  --toolbar-tooltip-background-color: rgba(17, 23, 43, 0.96);
+  --tab-bar-background-color: rgba(12, 17, 33, 0.58);
+  --tab-bar-hover-background-color: rgba(122, 162, 255, 0.10);
+  --tab-bar-active-color: var(--glass-violet);
+  --app-menu-pane-background-color: rgba(19, 25, 46, 0.96);
+  --overlay-background-color: rgba(3, 6, 18, 0.64);
+  --tooltip-background-color: rgba(17, 23, 43, 0.96);
+  --toast-notification-background-color: rgba(16, 22, 42, 0.92);
+  --base-box-shadow: var(--glass-shadow);
+  --shadow-color: rgba(0, 0, 0, 0.34);
+  --border-radius: 9px;
+  --outlined-border-radius: 7px;
+
+  --diff-gutter-background-color: rgba(8, 13, 28, 0.56);
+  --diff-border-color: rgba(188, 204, 239, 0.10);
+  --diff-add-background-color: rgba(35, 134, 74, 0.17);
+  --diff-add-gutter-background-color: rgba(28, 108, 60, 0.20);
+  --diff-add-inner-background-color: rgba(46, 160, 86, 0.38);
+  --diff-delete-background-color: rgba(192, 62, 80, 0.16);
+  --diff-delete-gutter-background-color: rgba(139, 37, 53, 0.19);
+  --diff-delete-inner-background-color: rgba(210, 67, 88, 0.34);
+  --diff-hunk-background-color: rgba(81, 93, 153, 0.15);
+  --diff-hunk-gutter-background-color: rgba(57, 68, 118, 0.21);
+  --scroll-bar-thumb-background-color: rgba(190, 210, 255, 0.18);
+  --scroll-bar-thumb-background-color-active: rgba(190, 210, 255, 0.38);
+}
+
+body.theme-dark,
+body.theme-dark #desktop-app-container,
+body.theme-dark #desktop-app-chrome {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(116, 94, 214, 0.34), transparent 34%),
+    radial-gradient(circle at 96% 18%, rgba(45, 155, 190, 0.23), transparent 30%),
+    radial-gradient(circle at 74% 100%, rgba(75, 62, 160, 0.20), transparent 38%),
+    linear-gradient(145deg, #090d1b 0%, #10162b 50%, #080c18 100%) !important;
+}
+
+body.theme-dark #desktop-app-title-bar {
+  background: rgba(7, 10, 22, 0.82) !important;
+  border-bottom-color: var(--glass-stroke) !important;
+}
+
+body.theme-dark #desktop-app-toolbar {
+  background: rgba(10, 14, 29, 0.66) !important;
+  border-bottom-color: var(--glass-stroke) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+body.theme-dark #repository,
+body.theme-dark #desktop-app-contents,
+body.theme-dark .content-pane,
+body.theme-dark .composition-view,
+body.theme-dark #history,
+body.theme-dark #changes-list {
+  background-color: transparent !important;
+}
+
+body.theme-dark #repository-sidebar,
+body.theme-dark .file-list,
+body.theme-dark .changes-list-container,
+body.theme-dark .commit-box,
+body.theme-dark .panel,
+body.theme-dark .branches-container-panel,
+body.theme-dark .copilot-commit-panel {
+  background: var(--glass-panel) !important;
+  border-color: var(--glass-stroke) !important;
+  backdrop-filter: blur(20px) saturate(135%);
+}
+
+body.theme-dark #repository-sidebar {
+  box-shadow: 12px 0 34px rgba(0, 0, 0, 0.13);
+}
+
+body.theme-dark .list-item,
+body.theme-dark .repository-list-item,
+body.theme-dark .branches-list-item,
+body.theme-dark .worktrees-list-item,
+body.theme-dark .account-list-item,
+body.theme-dark .clone-repository-list-item,
+body.theme-dark .copilot-model-list-item {
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+body.theme-dark .list-item.selected,
+body.theme-dark .repository-list-item.selected,
+body.theme-dark .branches-list-item.selected,
+body.theme-dark .worktrees-list-item.selected {
+  background: linear-gradient(90deg, rgba(137, 110, 236, 0.22), rgba(77, 133, 231, 0.12)) !important;
+  box-shadow: inset 3px 0 0 rgba(167, 139, 250, 0.78);
+}
+
+body.theme-dark .button-component,
+body.theme-dark button,
+body.theme-dark input,
+body.theme-dark textarea,
+body.theme-dark select {
+  border-radius: 7px;
+}
+
+body.theme-dark .button-component {
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+body.theme-dark .button-component:hover {
+  transform: translateY(-1px);
+}
+
+body.theme-dark .button-component-primary {
+  background-image: linear-gradient(135deg, #8069e8 0%, #547ee9 100%);
+  box-shadow: 0 6px 18px rgba(84, 126, 233, 0.22);
+}
+
+body.theme-dark .button-component-primary:not([aria-disabled="true"]):hover,
+body.theme-dark .button-component-primary:focus {
+  background-image: linear-gradient(135deg, #927bf6 0%, #6492ff 100%);
+}
+
+body.theme-dark input,
+body.theme-dark textarea,
+body.theme-dark select,
+body.theme-dark .text-field-component {
+  background-color: rgba(8, 13, 28, 0.62) !important;
+  border-color: var(--glass-stroke) !important;
+}
+
+body.theme-dark input:focus,
+body.theme-dark textarea:focus,
+body.theme-dark select:focus {
+  border-color: rgba(167, 139, 250, 0.72) !important;
+  box-shadow: 0 0 0 3px rgba(139, 113, 229, 0.16) !important;
+}
+
+body.theme-dark .popover-component,
+body.theme-dark .popover-content,
+body.theme-dark .toolbar-dropdown,
+body.theme-dark dialog,
+body.theme-dark .dialog-content,
+body.theme-dark .dialog-header,
+body.theme-dark .dialog-footer,
+body.theme-dark #app-menu-foldout {
+  background-color: var(--glass-panel-strong) !important;
+  border-color: var(--glass-stroke) !important;
+  backdrop-filter: blur(26px) saturate(150%);
+}
+
+body.theme-dark dialog,
+body.theme-dark .popover-component,
+body.theme-dark .toolbar-dropdown,
+body.theme-dark #app-menu-foldout {
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+body.theme-dark dialog {
+  border: 1px solid var(--glass-stroke-strong) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+body.theme-dark .tab-bar {
+  background: rgba(10, 15, 30, 0.52) !important;
+  border-color: var(--glass-stroke) !important;
+  backdrop-filter: blur(16px);
+}
+
+body.theme-dark .tab-bar-item.selected,
+body.theme-dark .tab-bar-item.active {
+  color: #ddd6fe !important;
+  box-shadow: inset 0 -2px 0 var(--glass-violet);
+}
+
+body.theme-dark .diff-container,
+body.theme-dark .CodeMirror,
+body.theme-dark .CodeMirror-gutters,
+body.theme-dark .commit-summary-description-container {
+  background-color: rgba(8, 12, 25, 0.54) !important;
+}
+
+body.theme-dark ::selection {
+  background: rgba(137, 110, 236, 0.48);
+  color: #ffffff;
+}
+
+body.theme-dark ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+body.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(190, 210, 255, 0.34);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-dark .button-component,
+  body.theme-dark .list-item,
+  body.theme-dark .repository-list-item {
+    transition: none;
+  }
+}
+/* GITHUB-DESKTOP-GLASS:END */
+
