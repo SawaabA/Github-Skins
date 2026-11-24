@@ -340,7 +340,8 @@ import '../styles/app.css';
         });
         orderList.hidden = selectedFiles.length === 0;
         fileName.textContent = `${selectedFiles.length} companion${selectedFiles.length === 1 ? '' : 's'} selected`;
-        fileMeta.textContent = selectedFiles.length > 1 ? 'Drag markers 1, 2, and 3 in the preview' : 'Drag marker 1 in the preview';
+        const markerNames = selectedFiles.map((_, index) => index + 1);
+        fileMeta.textContent = selectedFiles.length > 1 ? `Drag markers ${markerNames.join(' and ')} in the preview` : 'Drag marker 1 in the preview';
         status.textContent = 'Drag a numbered marker to place each companion.';
       };
 

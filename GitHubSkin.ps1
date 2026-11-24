@@ -277,9 +277,17 @@ if ($PSCmdlet.ShouldProcess($stylePath, "Install '$Theme' for GitHub Desktop $($
     if (-not (Test-Path -LiteralPath $assetRoot -PathType Container)) {
         [System.IO.Directory]::CreateDirectory($assetRoot) | Out-Null
     }
-    [System.IO.File]::Copy($sourceAssetPath, (Join-Path $assetRoot 'ember-bloom.png'), $true)
+    # Chromium can keep displayed images locked while GitHub Desktop is open.
+    # These names are content-stable, so an existing destination is already usable.
+    $defaultAssetDestination = Join-Path $assetRoot 'ember-bloom.png'
+    if (-not (Test-Path -LiteralPath $defaultAssetDestination -PathType Leaf)) {
+        [System.IO.File]::Copy($sourceAssetPath, $defaultAssetDestination, $false)
+    }
     for ($index = 0; $index -lt $customMediaSources.Count; $index++) {
-        [System.IO.File]::Copy($customMediaSources[$index], (Join-Path $assetRoot $customMediaNames[$index]), $true)
+        $customMediaDestination = Join-Path $assetRoot $customMediaNames[$index]
+        if (-not (Test-Path -LiteralPath $customMediaDestination -PathType Leaf)) {
+            [System.IO.File]::Copy($customMediaSources[$index], $customMediaDestination, $false)
+        }
     }
 
     $baseCss = Remove-AllSkinBlocks -Content $current
