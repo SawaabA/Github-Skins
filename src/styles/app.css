@@ -273,19 +273,32 @@ button[aria-busy="true"] {
   background: var(--color-paper-3);
 }
 
-.desktop-preview {
+.desktop-preview-frame {
   position: relative;
-  display: grid;
-  grid-template-rows: 30px 58px minmax(0, 1fr);
-  min-height: max(var(--preview-min), 64vh);
+  width: 100%;
+  aspect-ratio: 962 / 661;
   overflow: clip;
   border: var(--rule-hair) solid var(--preview-line);
   border-radius: calc(var(--radius-card) - var(--space-2xs));
+  background: var(--color-deep-ink);
+  box-shadow: var(--shadow-card);
+}
+
+.desktop-preview {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-rows: 29px 49px minmax(0, 1fr);
+  width: 962px;
+  height: 661px;
+  overflow: clip;
   background: var(--preview-background, var(--preview-canvas));
   color: var(--preview-text);
-  font-family: var(--preview-font, var(--font-body));
-  box-shadow: var(--shadow-card);
+  font-family: var(--preview-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
   isolation: isolate;
+  transform: translate(-50%, -50%) scale(var(--preview-scale, 1));
+  transform-origin: center;
   transition: background-color var(--dur-long) var(--ease-in-out), color var(--dur-short) var(--ease-in-out), border-radius var(--dur-short) var(--ease-in-out);
 }
 
@@ -293,11 +306,20 @@ button[aria-busy="true"] {
   font-family: inherit;
 }
 
-.desktop-preview.is-expanded {
+.desktop-preview-frame.is-expanded {
   position: fixed;
   inset: var(--space-md);
   z-index: var(--z-modal);
-  min-height: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.icon-button.is-preview-close {
+  position: fixed;
+  top: calc(var(--space-md) + var(--space-sm));
+  right: calc(var(--space-md) + var(--space-sm));
+  z-index: calc(var(--z-modal) + 1);
 }
 
 .preview-media,
@@ -348,7 +370,7 @@ button[aria-busy="true"] {
 
 .app-toolbar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.35fr);
+  grid-template-columns: 220px 231px 229px minmax(0, 1fr);
   border-bottom: var(--rule-hair) solid var(--preview-line);
   background: var(--preview-panel-strong);
 }
@@ -379,12 +401,12 @@ button[aria-busy="true"] {
 }
 
 .fetch-cell {
-  border-right: 0;
+  border-right: var(--rule-hair) solid var(--preview-line);
 }
 
 .app-body {
   display: grid;
-  grid-template-columns: minmax(180px, 26%) minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -477,7 +499,7 @@ button[aria-busy="true"] {
   align-content: start;
   justify-items: center;
   min-width: 0;
-  padding: 32px;
+  padding: 48px 32px 32px;
   overflow: clip;
 }
 
@@ -541,8 +563,8 @@ button[aria-busy="true"] {
   max-width: 20ch;
   margin-bottom: var(--space-xs);
   color: var(--preview-text);
-  font-family: var(--font-body);
-  font-size: var(--text-2xl);
+  font-family: inherit;
+  font-size: 32px;
   font-weight: 400;
   letter-spacing: var(--tracking-display);
 }
@@ -564,7 +586,8 @@ button[aria-busy="true"] {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
-  padding: var(--space-md);
+  min-height: 84px;
+  padding: 18px 20px;
   border-bottom: var(--rule-hair) solid var(--preview-line);
 }
 
@@ -930,10 +953,6 @@ select:focus-visible {
     scroll-snap-align: start;
   }
 
-  .desktop-preview {
-    min-height: 520px;
-  }
-
 }
 
 @media (max-width: 40rem) {
@@ -950,44 +969,6 @@ select:focus-visible {
   .studio {
     gap: var(--space-sm);
     padding: var(--space-sm);
-  }
-
-  .desktop-preview {
-    grid-template-rows: 30px 54px minmax(0, 1fr);
-    min-height: 580px;
-  }
-
-  .app-menu {
-    gap: var(--space-sm);
-  }
-
-  .app-menu span:nth-last-child(-n + 3) {
-    display: none;
-  }
-
-  .app-toolbar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .fetch-cell {
-    display: none;
-  }
-
-  .app-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .changes-pane {
-    display: none;
-  }
-
-  .empty-workspace {
-    padding: var(--space-md);
-  }
-
-  .quick-actions > div {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .order-actions {

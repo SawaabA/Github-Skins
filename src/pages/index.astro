@@ -68,6 +68,7 @@ import '../styles/app.css';
           </button>
         </div>
 
+        <div class="desktop-preview-frame" data-preview-frame>
         <div class="desktop-preview" data-preview data-theme="ember-bloom">
           <div class="preview-media" data-preview-media aria-hidden="true"></div>
           <div class="preview-scrim" aria-hidden="true"></div>
@@ -110,14 +111,15 @@ import '../styles/app.css';
                 <p>There are no uncommitted changes in this repository. Here are some friendly suggestions for what to do next.</p>
               </div>
               <div class="quick-actions">
-                <div><span><strong>Open this repository</strong><small>Select your editor in Options</small></span><button type="button">Open in editor</button></div>
-                <div><span><strong>View repository files</strong><small>Inspect the working directory</small></span><button type="button">Show in Explorer</button></div>
-                <div><span><strong>Open the GitHub page</strong><small>Continue in your browser</small></span><button type="button">View on GitHub</button></div>
+                <div><span><strong>Open the repository in your external editor</strong><small>Select your editor in Options · Repository menu or Ctrl + Shift + A</small></span><button type="button">Open in Visual Studio Code</button></div>
+                <div><span><strong>View the files of your repository in Explorer</strong><small>Repository menu or Ctrl + Shift + F</small></span><button type="button">Show in Explorer</button></div>
+                <div><span><strong>Open the repository page on GitHub in your browser</strong><small>Repository menu or Ctrl + Shift + G</small></span><button type="button">View on GitHub</button></div>
               </div>
               <div class="preview-companion" aria-hidden="true"></div>
               <div class="companion-handles" data-companion-handles aria-label="Companion placement canvas"></div>
             </section>
           </div>
+        </div>
         </div>
       </section>
 
@@ -179,6 +181,7 @@ import '../styles/app.css';
 
     <script>
       const choices = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')];
+      const previewFrame = document.querySelector<HTMLDivElement>('[data-preview-frame]')!;
       const preview = document.querySelector<HTMLDivElement>('[data-preview]')!;
       const title = document.querySelector<HTMLElement>('#preview-title')!;
       const description = document.querySelector<HTMLElement>('#preview-description')!;
@@ -202,6 +205,10 @@ import '../styles/app.css';
       const status = document.querySelector<HTMLElement>('[data-form-status]')!;
       const installButton = document.querySelector<HTMLButtonElement>('[data-install-button]')!;
       const fullscreenButton = document.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
+      const previewAnchor = document.createComment('preview home');
+      const fullscreenAnchor = document.createComment('fullscreen control home');
+      previewFrame.before(previewAnchor);
+      fullscreenButton.before(fullscreenAnchor);
       let activeTheme = choices[0]?.dataset.themeChoice ?? 'ember-bloom';
       let mediaUrls: string[] = [];
       let selectedFiles: File[] = [];
@@ -238,7 +245,7 @@ import '../styles/app.css';
           ? `radial-gradient(circle at 70% 20%, ${gradientEnd.value}, ${gradientStart.value} 68%)`
           : `linear-gradient(${gradientDirection.value === 'down' ? '180deg' : gradientDirection.value === 'across' ? '90deg' : '135deg'}, ${gradientStart.value}, ${gradientEnd.value})`;
         const radius = customCorners.value === 'square' ? '0px' : customCorners.value === 'soft' ? '8px' : customCorners.value === 'bubble' ? '24px' : '16px';
-        const font = customFont.value === 'rounded' ? '"Arial Rounded MT Bold", "Trebuchet MS", sans-serif' : customFont.value === 'serif' ? 'Georgia, "Times New Roman", serif' : customFont.value === 'mono' ? 'Consolas, "Courier New", monospace' : 'var(--font-body)';
+        const font = customFont.value === 'rounded' ? '"Arial Rounded MT Bold", "Trebuchet MS", sans-serif' : customFont.value === 'serif' ? 'Georgia, "Times New Roman", serif' : customFont.value === 'mono' ? 'Consolas, "Courier New", monospace' : '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         preview.style.setProperty('--preview-background', gradient);
         preview.style.setProperty('--preview-canvas', gradientStart.value);
         preview.style.setProperty('--preview-canvas-2', `color-mix(in srgb, ${gradientStart.value} 72%, ${customSurface.value})`);
@@ -373,9 +380,24 @@ import '../styles/app.css';
       handleLayer.addEventListener('pointercancel', finishDrag);
       [customSurface, customAccent, customText, gradientStart, gradientEnd, gradientDirection, customGlass, customCorners, customFont].forEach((control) => control.addEventListener('input', syncCustomTheme));
 
+      const syncPreviewScale = () => {
+        const scale = Math.min(previewFrame.clientWidth / 962, previewFrame.clientHeight / 661);
+        preview.style.setProperty('--preview-scale', String(scale));
+      };
+      new ResizeObserver(syncPreviewScale).observe(previewFrame);
+      syncPreviewScale();
+
       fullscreenButton.addEventListener('click', () => {
-        preview.classList.toggle('is-expanded');
-        fullscreenButton.setAttribute('aria-label', preview.classList.contains('is-expanded') ? 'Close expanded preview' : 'Expand preview');
+        const expanding = !previewFrame.classList.contains('is-expanded');
+        previewFrame.classList.toggle('is-expanded', expanding);
+        fullscreenButton.classList.toggle('is-preview-close', expanding);
+        if (expanding) document.body.append(previewFrame, fullscreenButton);
+        else {
+          previewAnchor.after(previewFrame);
+          fullscreenAnchor.after(fullscreenButton);
+        }
+        fullscreenButton.setAttribute('aria-label', expanding ? 'Close expanded preview' : 'Expand preview');
+        requestAnimationFrame(syncPreviewScale);
       });
 
       form.addEventListener('submit', async (event) => {
