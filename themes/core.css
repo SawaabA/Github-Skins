@@ -91,22 +91,29 @@ body.theme-dark #desktop-app-container::before {
   pointer-events: none;
 }
 
-body.theme-dark #desktop-app-contents {
+body.theme-dark #repository .changes-interstitial {
   position: relative;
+  isolation: isolate;
 }
 
-body.theme-dark #desktop-app-contents::after {
+body.theme-dark #repository .changes-interstitial::after {
   position: absolute;
-  inset-inline: 24px;
-  bottom: 18px;
-  z-index: 3;
-  height: min(25vh, 220px);
+  inset: 18px 24px;
+  z-index: 2;
   content: "";
   background-image: var(--skin-companion-1, none), var(--skin-companion-2, none), var(--skin-companion-3, none);
-  background-position: left bottom, center bottom, right bottom;
+  background-position:
+    var(--skin-companion-x-1, 8%) var(--skin-companion-y-1, 88%),
+    var(--skin-companion-x-2, 50%) var(--skin-companion-y-2, 88%),
+    var(--skin-companion-x-3, 92%) var(--skin-companion-y-3, 88%);
   background-repeat: no-repeat;
   background-size: var(--skin-companion-size-1, 170px) auto, var(--skin-companion-size-2, 170px) auto, var(--skin-companion-size-3, 170px) auto;
   pointer-events: none;
+}
+
+body.theme-dark #repository .changes-interstitial > .content {
+  position: relative;
+  z-index: 1;
 }
 
 body.theme-dark #desktop-app-title-bar,

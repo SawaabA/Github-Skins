@@ -15,6 +15,24 @@ param(
     [ValidateRange(80, 320)]
     [int]$MediaSize3 = 170,
 
+    [ValidateRange(0, 100)]
+    [int]$MediaX1 = 8,
+
+    [ValidateRange(0, 100)]
+    [int]$MediaY1 = 88,
+
+    [ValidateRange(0, 100)]
+    [int]$MediaX2 = 50,
+
+    [ValidateRange(0, 100)]
+    [int]$MediaY2 = 88,
+
+    [ValidateRange(0, 100)]
+    [int]$MediaX3 = 92,
+
+    [ValidateRange(0, 100)]
+    [int]$MediaY3 = 88,
+
     [string]$MediaPath1,
 
     [string]$MediaPath2,
@@ -190,6 +208,12 @@ body.theme-dark {
   --skin-companion-size-1: $($MediaSize1)px;
   --skin-companion-size-2: $($MediaSize2)px;
   --skin-companion-size-3: $($MediaSize3)px;
+  --skin-companion-x-1: $($MediaX1)%;
+  --skin-companion-y-1: $($MediaY1)%;
+  --skin-companion-x-2: $($MediaX2)%;
+  --skin-companion-y-2: $($MediaY2)%;
+  --skin-companion-x-3: $($MediaX3)%;
+  --skin-companion-y-3: $($MediaY3)%;
 }
 "@
 }

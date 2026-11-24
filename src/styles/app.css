@@ -474,28 +474,62 @@ button[aria-busy="true"] {
 .empty-workspace {
   position: relative;
   display: grid;
-  align-content: center;
+  align-content: start;
   justify-items: center;
   min-width: 0;
-  padding: var(--space-xl);
+  padding: 32px;
   overflow: clip;
 }
 
 .preview-companion {
   position: absolute;
-  inset-inline: var(--space-lg);
-  bottom: var(--space-md);
-  height: 160px;
+  inset: 18px 24px;
+  z-index: 2;
   background-image: var(--custom-media-1, none), var(--custom-media-2, none), var(--custom-media-3, none);
-  background-position: left bottom, center bottom, right bottom;
+  background-position:
+    var(--companion-x-1, 8%) var(--companion-y-1, 88%),
+    var(--companion-x-2, 50%) var(--companion-y-2, 88%),
+    var(--companion-x-3, 92%) var(--companion-y-3, 88%);
   background-repeat: no-repeat;
   background-size: var(--companion-size-1, 170px) auto, var(--companion-size-2, 170px) auto, var(--companion-size-3, 170px) auto;
   pointer-events: none;
-  transition: transform var(--dur-short) var(--ease-in-out);
+}
+
+.companion-handles {
+  position: absolute;
+  inset: 18px 24px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.companion-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--preview-accent);
+  color: var(--color-deep-ink);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 38%);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+}
+
+.companion-handles.is-dragging .companion-handle {
+  cursor: grabbing;
 }
 
 .empty-copy,
 .quick-actions {
+  position: relative;
+  z-index: 1;
   width: min(100%, 600px);
 }
 
@@ -624,6 +658,35 @@ button[aria-busy="true"] {
   background: var(--color-paper-3);
   color: var(--color-ink);
   font-size: var(--text-xs);
+}
+
+.placement-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: var(--space-xs);
+  align-items: end;
+  padding-top: var(--space-xs);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.placement-controls label {
+  display: grid;
+  gap: var(--space-2xs);
+  color: var(--color-muted);
+  font-size: 0.68rem;
+}
+
+.placement-controls input[type="range"] {
+  width: 100%;
+  accent-color: var(--color-accent);
+}
+
+.placement-controls output {
+  min-width: 48px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  text-align: right;
 }
 
 .theme-creator {
