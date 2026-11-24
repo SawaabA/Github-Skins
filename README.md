@@ -15,6 +15,8 @@ A local Astro studio for previewing and installing custom GitHub Desktop skins. 
 - **Glass Prism** — layered translucent graphite glass with an ice-blue signal.
 - **Custom Lab** — choose your own canvas, surface, accent, and glass strength.
 
+Custom Lab also controls text color, gradient start and end colors, gradient direction, font family, and corner style. Its preview updates live before installation.
+
 ## Run the studio
 
 ```powershell
@@ -25,7 +27,7 @@ npm.cmd run dev
 
 Open <http://127.0.0.1:4321>. The server binds to localhost only.
 
-The companion layer accepts up to three PNG, JPEG, WebP, or animated GIF files, each up to 12 MB. It arranges them from left to right in the lower open workspace instead of stretching them across the background. Choose a size and use Still, Float, or Playful Bob motion. The installer backs up GitHub Desktop's renderer stylesheet, applies the selected skin, and copies custom media into a local assets folder. Restart GitHub Desktop after installing and use its dark appearance for the dark skins.
+The companion layer accepts up to three PNG, JPEG, WebP, or animated GIF files, each up to 12 MB. It arranges them from left to right in the lower open workspace. Ordering controls choose exactly which file appears first, second, and third, and every file has its own Small, Medium, Large, or Extra large scale. The installer backs up GitHub Desktop's renderer stylesheet, applies the selected skin, and copies custom media into a local assets folder. Restart GitHub Desktop after installing and use its dark appearance for the dark skins.
 
 ## PowerShell installer
 
@@ -38,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme
 With your own image or GIF:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme hello-kitty-pop -MediaPath1 "C:\path\to\character-1.gif" -MediaPath2 "C:\path\to\character-2.gif" -MediaSize 180 -MediaMotion float
+powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme hello-kitty-pop -MediaPath1 "C:\path\to\character-1.gif" -MediaPath2 "C:\path\to\character-2.gif" -MediaSize1 170 -MediaSize2 230
 ```
 
 Other commands:

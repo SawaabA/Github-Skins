@@ -18,23 +18,24 @@ const POST = async ({ request }) => {
   try {
     const data = await request.formData();
     const theme = String(data.get("theme") ?? "");
-    const size = Number(data.get("size") ?? 180);
-    const motion = String(data.get("motion") ?? "float");
+    const sizes = [1, 2, 3].map((index) => Number(data.get(`size${index}`) ?? 170));
     const mediaFiles = data.getAll("media").filter((item) => item instanceof File && item.size > 0).slice(0, 3);
-    const canvas = String(data.get("customCanvas") ?? "#111827");
     const surface = String(data.get("customSurface") ?? "#243244");
     const accent = String(data.get("customAccent") ?? "#71d6ff");
+    const text = String(data.get("customText") ?? "#f2fbff");
+    const gradientStart = String(data.get("gradientStart") ?? "#111827");
+    const gradientEnd = String(data.get("gradientEnd") ?? "#253b55");
+    const gradientDirection = String(data.get("gradientDirection") ?? "diagonal");
     const glass = String(data.get("customGlass") ?? "medium");
+    const corners = String(data.get("customCorners") ?? "round");
+    const font = String(data.get("customFont") ?? "system");
     if (!allowedThemes.has(theme)) {
       return Response.json({ ok: false, message: "That theme is not available." }, { status: 400 });
     }
-    if (!Number.isFinite(size) || size < 80 || size > 320) {
+    if (sizes.some((size) => !Number.isFinite(size) || size < 80 || size > 320)) {
       return Response.json({ ok: false, message: "The media controls are outside their supported range." }, { status: 400 });
     }
-    if (!["still", "float", "bob"].includes(motion)) {
-      return Response.json({ ok: false, message: "The media placement is not supported." }, { status: 400 });
-    }
-    if (![canvas, surface, accent].every((color) => /^#[0-9a-f]{6}$/i.test(color)) || !["soft", "medium", "strong"].includes(glass)) {
+    if (![surface, accent, text, gradientStart, gradientEnd].every((color) => /^#[0-9a-f]{6}$/i.test(color)) || !["soft", "medium", "strong"].includes(glass) || !["square", "soft", "round", "bubble"].includes(corners) || !["system", "rounded", "serif", "mono"].includes(font) || !["down", "diagonal", "across", "radial"].includes(gradientDirection)) {
       return Response.json({ ok: false, message: "The custom theme settings are not valid." }, { status: 400 });
     }
     const args = [
@@ -47,18 +48,32 @@ const POST = async ({ request }) => {
       "Install",
       "-Theme",
       theme,
-      "-MediaSize",
-      String(size),
-      "-MediaMotion",
-      motion,
+      "-MediaSize1",
+      String(sizes[0]),
+      "-MediaSize2",
+      String(sizes[1]),
+      "-MediaSize3",
+      String(sizes[2]),
       "-CustomCanvas",
-      canvas,
+      gradientStart,
       "-CustomSurface",
       surface,
       "-CustomAccent",
       accent,
+      "-CustomText",
+      text,
+      "-GradientStart",
+      gradientStart,
+      "-GradientEnd",
+      gradientEnd,
+      "-GradientDirection",
+      gradientDirection,
       "-CustomGlass",
       glass,
+      "-CustomCorners",
+      corners,
+      "-CustomFont",
+      font,
       "-Force"
     ];
     const runtimeDir = path.join(process.cwd(), ".runtime");

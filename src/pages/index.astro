@@ -11,26 +11,26 @@ import '../styles/app.css';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content="Preview and install custom visual skins for GitHub Desktop." />
-    <title>Skin Reactor for GitHub Desktop</title>
+    <title>GitHub Desktop Skin Studio</title>
     <style is:global>html, body { overflow-x: clip; }</style>
   </head>
   <body>
     <a class="skip-link" href="#studio">Skip to theme studio</a>
 
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Skin Reactor home">
+      <a class="brand" href="/" aria-label="Skin Studio home">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span>Skin Reactor</span>
+        <span>Skin Studio</span>
       </a>
       <p>GitHub Desktop 3.7.0</p>
-      <span class="connection" role="status">Local studio ready</span>
+      <span class="connection" role="status">Ready on this computer</span>
     </header>
 
     <main class="studio" id="studio">
       <aside class="theme-rail" aria-labelledby="themes-title">
         <div class="rail-heading">
-          <h1 id="themes-title">Choose a skin</h1>
-          <p>Nine presets and one live creator.</p>
+          <h1 id="themes-title">Theme library</h1>
+          <p>Pick a preset or build your own system.</p>
         </div>
 
         <div class="theme-list" role="radiogroup" aria-label="Available skins">
@@ -122,8 +122,8 @@ import '../styles/app.css';
 
       <aside class="inspector" aria-labelledby="inspector-title">
         <div class="inspector-heading">
-          <h2 id="inspector-title">Media layer</h2>
-          <p>Add up to three companions to the open space below the cards.</p>
+          <h2 id="inspector-title">Companion dock</h2>
+          <p>Add, order, and scale up to three images or GIFs.</p>
         </div>
 
         <form data-install-form>
@@ -134,43 +134,43 @@ import '../styles/app.css';
             <span><strong>Add 1–3 companions</strong><small>PNG, JPEG, WebP or GIF, up to 12 MB each</small></span>
             <input class="visually-hidden" id="media-file" name="media" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple />
           </label>
-
-          <div class="compact-controls">
-            <div>
-              <label class="select-label" for="media-size">Companion size</label>
-              <select id="media-size" name="size">
-                <option value="120">Small</option>
-                <option value="180" selected>Medium</option>
-                <option value="260">Large</option>
-              </select>
-            </div>
-            <div>
-              <label class="select-label" for="media-motion">Motion</label>
-              <select id="media-motion" name="motion">
-                <option value="still">Still</option>
-                <option value="float" selected>Float</option>
-                <option value="bob">Playful bob</option>
-              </select>
-            </div>
-          </div>
+          <ol class="companion-order" data-companion-order hidden aria-label="Companion display order"></ol>
 
           <fieldset class="theme-creator" data-theme-creator hidden>
             <legend>Theme creator</legend>
-            <p>Custom Lab uses these colors when you preview and install it.</p>
+            <p>Custom Lab controls the full surface system, typography, corners, and background gradient.</p>
             <div class="color-controls">
-              <label>Canvas <input type="color" name="customCanvas" value="#111827" data-custom-canvas /></label>
               <label>Surface <input type="color" name="customSurface" value="#243244" data-custom-surface /></label>
               <label>Accent <input type="color" name="customAccent" value="#71d6ff" data-custom-accent /></label>
+              <label>Text <input type="color" name="customText" value="#f2fbff" data-custom-text /></label>
+              <label>Gradient start <input type="color" name="gradientStart" value="#111827" data-gradient-start /></label>
+              <label>Gradient end <input type="color" name="gradientEnd" value="#253b55" data-gradient-end /></label>
             </div>
-            <label class="select-label" for="custom-glass">Glass strength</label>
-            <select id="custom-glass" name="customGlass" data-custom-glass>
-              <option value="soft">Soft</option>
-              <option value="medium" selected>Medium</option>
-              <option value="strong">Strong</option>
-            </select>
+            <div class="creator-selects">
+              <label>Glass
+                <select name="customGlass" data-custom-glass>
+                  <option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="strong">Strong</option>
+                </select>
+              </label>
+              <label>Corners
+                <select name="customCorners" data-custom-corners>
+                  <option value="square">Square</option><option value="soft">Soft</option><option value="round" selected>Round</option><option value="bubble">Bubble</option>
+                </select>
+              </label>
+              <label>Font
+                <select name="customFont" data-custom-font>
+                  <option value="system" selected>System</option><option value="rounded">Rounded</option><option value="serif">Editorial serif</option><option value="mono">Mono</option>
+                </select>
+              </label>
+              <label>Gradient
+                <select name="gradientDirection" data-gradient-direction>
+                  <option value="down">Top to bottom</option><option value="diagonal" selected>Diagonal</option><option value="across">Left to right</option><option value="radial">Radial glow</option>
+                </select>
+              </label>
+            </div>
           </fieldset>
 
-          <button class="install-button" type="submit" data-install-button>Install selected skin</button>
+          <button class="install-button" type="submit" data-install-button>Apply to GitHub Desktop</button>
           <p class="form-status" data-form-status role="status">GitHub Desktop must restart after installation.</p>
         </form>
       </aside>
@@ -186,32 +186,48 @@ import '../styles/app.css';
       const fileDrop = document.querySelector<HTMLLabelElement>('[data-file-drop]')!;
       const fileName = fileDrop.querySelector<HTMLElement>('strong')!;
       const fileMeta = fileDrop.querySelector<HTMLElement>('small')!;
-      const size = document.querySelector<HTMLSelectElement>('#media-size')!;
-      const motion = document.querySelector<HTMLSelectElement>('#media-motion')!;
+      const orderList = document.querySelector<HTMLOListElement>('[data-companion-order]')!;
       const creator = document.querySelector<HTMLFieldSetElement>('[data-theme-creator]')!;
-      const customCanvas = document.querySelector<HTMLInputElement>('[data-custom-canvas]')!;
       const customSurface = document.querySelector<HTMLInputElement>('[data-custom-surface]')!;
       const customAccent = document.querySelector<HTMLInputElement>('[data-custom-accent]')!;
+      const customText = document.querySelector<HTMLInputElement>('[data-custom-text]')!;
+      const gradientStart = document.querySelector<HTMLInputElement>('[data-gradient-start]')!;
+      const gradientEnd = document.querySelector<HTMLInputElement>('[data-gradient-end]')!;
+      const gradientDirection = document.querySelector<HTMLSelectElement>('[data-gradient-direction]')!;
       const customGlass = document.querySelector<HTMLSelectElement>('[data-custom-glass]')!;
+      const customCorners = document.querySelector<HTMLSelectElement>('[data-custom-corners]')!;
+      const customFont = document.querySelector<HTMLSelectElement>('[data-custom-font]')!;
       const status = document.querySelector<HTMLElement>('[data-form-status]')!;
       const installButton = document.querySelector<HTMLButtonElement>('[data-install-button]')!;
       const fullscreenButton = document.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
       let activeTheme = choices[0]?.dataset.themeChoice ?? 'ember-bloom';
       let mediaUrls: string[] = [];
+      let selectedFiles: File[] = [];
+      let selectedScales: string[] = [];
 
       const clearCustomPreview = () => {
-        ['--preview-canvas', '--preview-canvas-2', '--preview-panel', '--preview-panel-strong', '--preview-line', '--preview-accent'].forEach((name) => preview.style.removeProperty(name));
+        ['--preview-background', '--preview-canvas', '--preview-canvas-2', '--preview-panel', '--preview-panel-strong', '--preview-line', '--preview-accent', '--preview-text', '--preview-muted', '--preview-radius', '--preview-font'].forEach((name) => preview.style.removeProperty(name));
       };
 
       const syncCustomTheme = () => {
         if (activeTheme !== 'custom-lab') return;
         const alpha = customGlass.value === 'strong' ? '62%' : customGlass.value === 'soft' ? '94%' : '78%';
-        preview.style.setProperty('--preview-canvas', customCanvas.value);
-        preview.style.setProperty('--preview-canvas-2', `color-mix(in srgb, ${customCanvas.value} 72%, ${customSurface.value})`);
+        const gradient = gradientDirection.value === 'radial'
+          ? `radial-gradient(circle at 70% 20%, ${gradientEnd.value}, ${gradientStart.value} 68%)`
+          : `linear-gradient(${gradientDirection.value === 'down' ? '180deg' : gradientDirection.value === 'across' ? '90deg' : '135deg'}, ${gradientStart.value}, ${gradientEnd.value})`;
+        const radius = customCorners.value === 'square' ? '0px' : customCorners.value === 'soft' ? '8px' : customCorners.value === 'bubble' ? '24px' : '16px';
+        const font = customFont.value === 'rounded' ? '"Arial Rounded MT Bold", "Trebuchet MS", sans-serif' : customFont.value === 'serif' ? 'Georgia, "Times New Roman", serif' : customFont.value === 'mono' ? 'Consolas, "Courier New", monospace' : 'var(--font-body)';
+        preview.style.setProperty('--preview-background', gradient);
+        preview.style.setProperty('--preview-canvas', gradientStart.value);
+        preview.style.setProperty('--preview-canvas-2', `color-mix(in srgb, ${gradientStart.value} 72%, ${customSurface.value})`);
         preview.style.setProperty('--preview-panel', `color-mix(in srgb, ${customSurface.value} ${alpha}, transparent)`);
-        preview.style.setProperty('--preview-panel-strong', `color-mix(in srgb, ${customSurface.value} 92%, ${customCanvas.value})`);
+        preview.style.setProperty('--preview-panel-strong', `color-mix(in srgb, ${customSurface.value} 92%, ${gradientStart.value})`);
         preview.style.setProperty('--preview-line', `color-mix(in srgb, ${customAccent.value} 28%, transparent)`);
         preview.style.setProperty('--preview-accent', customAccent.value);
+        preview.style.setProperty('--preview-text', customText.value);
+        preview.style.setProperty('--preview-muted', `color-mix(in srgb, ${customText.value} 68%, ${customSurface.value})`);
+        preview.style.setProperty('--preview-radius', radius);
+        preview.style.setProperty('--preview-font', font);
       };
 
       const setTheme = (id: string) => {
@@ -228,27 +244,54 @@ import '../styles/app.css';
 
       choices.forEach((choice) => choice.addEventListener('click', () => setTheme(choice.dataset.themeChoice ?? 'ember-bloom')));
 
-      fileInput.addEventListener('change', () => {
-        const files = [...(fileInput.files ?? [])].slice(0, 3);
-        if (!files.length) return;
+      const syncFiles = () => {
         mediaUrls.forEach((url) => URL.revokeObjectURL(url));
-        mediaUrls = files.map((file) => URL.createObjectURL(file));
+        mediaUrls = selectedFiles.map((file) => URL.createObjectURL(file));
         for (let index = 0; index < 3; index += 1) {
           preview.style.setProperty(`--custom-media-${index + 1}`, mediaUrls[index] ? `url("${mediaUrls[index]}")` : 'none');
         }
-        preview.classList.add('has-custom-media');
-        fileName.textContent = `${files.length} companion${files.length === 1 ? '' : 's'} selected`;
-        fileMeta.textContent = files.map((file) => file.name).join(', ');
+        const transfer = new DataTransfer();
+        selectedFiles.forEach((file) => transfer.items.add(file));
+        fileInput.files = transfer.files;
+        orderList.replaceChildren();
+        selectedFiles.forEach((file, index) => {
+          const row = document.createElement('li');
+          const rank = document.createElement('strong');
+          rank.textContent = `${index + 1}`;
+          const name = document.createElement('span');
+          name.textContent = file.name;
+          const controls = document.createElement('span');
+          controls.className = 'order-actions';
+          const scale = document.createElement('select');
+          scale.setAttribute('aria-label', `Size for ${file.name}`);
+          [['110', 'Small'], ['170', 'Medium'], ['230', 'Large'], ['290', 'Extra large']].forEach(([value, label]) => {
+            const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = selectedScales[index] === value; scale.append(option);
+          });
+          scale.addEventListener('change', () => { selectedScales[index] = scale.value; preview.style.setProperty(`--companion-size-${index + 1}`, `${scale.value}px`); });
+          const earlier = document.createElement('button');
+          earlier.type = 'button'; earlier.textContent = 'Earlier'; earlier.disabled = index === 0;
+          earlier.addEventListener('click', () => { [selectedFiles[index - 1], selectedFiles[index]] = [selectedFiles[index], selectedFiles[index - 1]]; [selectedScales[index - 1], selectedScales[index]] = [selectedScales[index], selectedScales[index - 1]]; syncFiles(); });
+          const later = document.createElement('button');
+          later.type = 'button'; later.textContent = 'Later'; later.disabled = index === selectedFiles.length - 1;
+          later.addEventListener('click', () => { [selectedFiles[index], selectedFiles[index + 1]] = [selectedFiles[index + 1], selectedFiles[index]]; [selectedScales[index], selectedScales[index + 1]] = [selectedScales[index + 1], selectedScales[index]]; syncFiles(); });
+          controls.append(scale, earlier, later);
+          row.append(rank, name, controls);
+          orderList.append(row);
+          preview.style.setProperty(`--companion-size-${index + 1}`, `${selectedScales[index]}px`);
+        });
+        orderList.hidden = selectedFiles.length === 0;
+        fileName.textContent = `${selectedFiles.length} companion${selectedFiles.length === 1 ? '' : 's'} selected`;
+        fileMeta.textContent = selectedFiles.length > 1 ? 'Set the 1st, 2nd, and 3rd positions below' : selectedFiles[0]?.name ?? '';
         status.textContent = 'Your companions are visible in the preview.';
-      });
-
-      const syncMedia = () => {
-        preview.style.setProperty('--companion-size-live', `${size.value}px`);
-        preview.dataset.motion = motion.value;
       };
-      [size, motion].forEach((control) => control.addEventListener('input', syncMedia));
-      [customCanvas, customSurface, customAccent, customGlass].forEach((control) => control.addEventListener('input', syncCustomTheme));
-      syncMedia();
+
+      fileInput.addEventListener('change', () => {
+        selectedFiles = [...(fileInput.files ?? [])].slice(0, 3);
+        if (!selectedFiles.length) return;
+        selectedScales = selectedFiles.map((_, index) => selectedScales[index] ?? '170');
+        syncFiles();
+      });
+      [customSurface, customAccent, customText, gradientStart, gradientEnd, gradientDirection, customGlass, customCorners, customFont].forEach((control) => control.addEventListener('input', syncCustomTheme));
 
       fullscreenButton.addEventListener('click', () => {
         preview.classList.toggle('is-expanded');
@@ -263,6 +306,7 @@ import '../styles/app.css';
         status.textContent = 'Backing up and patching GitHub Desktop.';
         const data = new FormData(form);
         data.set('theme', activeTheme);
+        selectedScales.forEach((scale, index) => data.set(`size${index + 1}`, scale));
         try {
           const response = await fetch('/api/install', { method: 'POST', body: data });
           const result = await response.json();
@@ -273,7 +317,7 @@ import '../styles/app.css';
         } finally {
           installButton.disabled = false;
           installButton.removeAttribute('aria-busy');
-          installButton.textContent = 'Install selected skin';
+          installButton.textContent = 'Apply to GitHub Desktop';
         }
       });
     </script>

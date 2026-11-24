@@ -1,4 +1,4 @@
-import { A as AstroError, k as InvalidComponentArgs } from './server_B3nvChBA.mjs';
+import { A as AstroError, k as InvalidComponentArgs } from './server_Bs7V7AQL.mjs';
 
 function validateArgs(args) {
   if (args.length !== 3) return false;

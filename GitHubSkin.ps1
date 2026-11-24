@@ -7,10 +7,13 @@ param(
     [string]$Theme = 'ember-bloom',
 
     [ValidateRange(80, 320)]
-    [int]$MediaSize = 180,
+    [int]$MediaSize1 = 170,
 
-    [ValidateSet('still', 'float', 'bob')]
-    [string]$MediaMotion = 'float',
+    [ValidateRange(80, 320)]
+    [int]$MediaSize2 = 170,
+
+    [ValidateRange(80, 320)]
+    [int]$MediaSize3 = 170,
 
     [string]$MediaPath1,
 
@@ -27,8 +30,26 @@ param(
     [ValidatePattern('^#[0-9A-Fa-f]{6}$')]
     [string]$CustomAccent = '#71d6ff',
 
+    [ValidatePattern('^#[0-9A-Fa-f]{6}$')]
+    [string]$CustomText = '#f2fbff',
+
+    [ValidatePattern('^#[0-9A-Fa-f]{6}$')]
+    [string]$GradientStart = '#111827',
+
+    [ValidatePattern('^#[0-9A-Fa-f]{6}$')]
+    [string]$GradientEnd = '#253b55',
+
+    [ValidateSet('down', 'diagonal', 'across', 'radial')]
+    [string]$GradientDirection = 'diagonal',
+
     [ValidateSet('soft', 'medium', 'strong')]
     [string]$CustomGlass = 'medium',
+
+    [ValidateSet('square', 'soft', 'round', 'bubble')]
+    [string]$CustomCorners = 'round',
+
+    [ValidateSet('system', 'rounded', 'serif', 'mono')]
+    [string]$CustomFont = 'system',
 
     [switch]$Force
 )
@@ -161,18 +182,14 @@ if ($MediaPath) {
     $images = 1..3 | ForEach-Object {
         if ($_ -le $customMediaNames.Count) { "url(`"./github-skins-assets/$($customMediaNames[$_ - 1])`")" } else { 'none' }
     }
-    $motionValue = switch ($MediaMotion) {
-        'float' { 'skin-companion-float 4.5s ease-in-out infinite' }
-        'bob' { 'skin-companion-bob 1.8s ease-in-out infinite' }
-        default { 'none' }
-    }
     $mediaOverride = @"
 body.theme-dark {
   --skin-companion-1: $($images[0]);
   --skin-companion-2: $($images[1]);
   --skin-companion-3: $($images[2]);
-  --skin-companion-size: $($MediaSize)px;
-  --skin-companion-animation: $motionValue;
+  --skin-companion-size-1: $($MediaSize1)px;
+  --skin-companion-size-2: $($MediaSize2)px;
+  --skin-companion-size-3: $($MediaSize3)px;
 }
 "@
 }
@@ -184,21 +201,45 @@ if ($Theme -eq 'custom-lab') {
         'strong' { @{ Alpha = '0.62'; Blur = '30px' } }
         default { @{ Alpha = '0.78'; Blur = '20px' } }
     }
+    $cornerValues = switch ($CustomCorners) {
+        'square' { @{ Large = '0px'; Small = '0px' } }
+        'soft' { @{ Large = '8px'; Small = '5px' } }
+        'bubble' { @{ Large = '24px'; Small = '16px' } }
+        default { @{ Large = '16px'; Small = '10px' } }
+    }
+    $fontValue = switch ($CustomFont) {
+        'rounded' { '"Arial Rounded MT Bold", "Trebuchet MS", sans-serif' }
+        'serif' { 'Georgia, "Times New Roman", serif' }
+        'mono' { 'Consolas, "Courier New", monospace' }
+        default { '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }
+    }
+    $backgroundValue = switch ($GradientDirection) {
+        'down' { "linear-gradient(180deg, $GradientStart, $GradientEnd)" }
+        'across' { "linear-gradient(90deg, $GradientStart, $GradientEnd)" }
+        'radial' { "radial-gradient(circle at 70% 20%, $GradientEnd, $GradientStart 68%)" }
+        default { "linear-gradient(135deg, $GradientStart, $GradientEnd)" }
+    }
     $customThemeOverride = @"
 body.theme-dark {
   --skin-canvas: $CustomCanvas;
+  --skin-background: $backgroundValue;
   --skin-panel: color-mix(in srgb, $CustomSurface $([Math]::Round([double]$glassValues.Alpha * 100))%, transparent);
   --skin-panel-alt: color-mix(in srgb, $CustomSurface 88%, $CustomAccent);
   --skin-panel-strong: color-mix(in srgb, $CustomSurface 92%, $CustomCanvas);
   --skin-toolbar: color-mix(in srgb, $CustomSurface 78%, transparent);
   --skin-input: color-mix(in srgb, $CustomCanvas 82%, $CustomSurface);
   --skin-accent: $CustomAccent;
+  --skin-text: $CustomText;
+  --skin-muted: color-mix(in srgb, $CustomText 68%, $CustomSurface);
   --skin-accent-hover: color-mix(in srgb, $CustomAccent 82%, white);
   --skin-focus: $CustomAccent;
   --skin-link: $CustomAccent;
   --skin-link-hover: color-mix(in srgb, $CustomAccent 70%, white);
   --skin-blur: $($glassValues.Blur);
   --skin-dialog-blur: $($glassValues.Blur);
+  --skin-radius: $($cornerValues.Large);
+  --skin-radius-small: $($cornerValues.Small);
+  --skin-font: $fontValue;
 }
 "@
 }
