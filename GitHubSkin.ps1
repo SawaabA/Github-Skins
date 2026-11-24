@@ -3,22 +3,32 @@ param(
     [ValidateSet('Install', 'Uninstall', 'Status')]
     [string]$Action = 'Install',
 
-    [ValidateSet('ember-bloom', 'violet-static', 'acid-moss', 'paper-signal')]
+    [ValidateSet('ember-bloom', 'violet-static', 'acid-moss', 'paper-signal', 'hello-kitty-pop', 'sakura-night', 'mint-choco', 'moon-jelly', 'glass-prism', 'custom-lab')]
     [string]$Theme = 'ember-bloom',
 
-    [ValidateRange(0, 100)]
-    [int]$MediaOpacity = 48,
+    [ValidateRange(80, 320)]
+    [int]$MediaSize = 180,
 
-    [ValidateRange(0, 24)]
-    [int]$MediaBlur = 0,
+    [ValidateSet('still', 'float', 'bob')]
+    [string]$MediaMotion = 'float',
 
-    [ValidateSet('left', 'center', 'right')]
-    [string]$MediaPosition = 'center',
+    [string]$MediaPath1,
 
-    [ValidateSet('cover', 'contain')]
-    [string]$MediaFit = 'cover',
+    [string]$MediaPath2,
 
-    [string]$MediaPath,
+    [string]$MediaPath3,
+
+    [ValidatePattern('^#[0-9A-Fa-f]{6}$')]
+    [string]$CustomCanvas = '#111827',
+
+    [ValidatePattern('^#[0-9A-Fa-f]{6}$')]
+    [string]$CustomSurface = '#243244',
+
+    [ValidatePattern('^#[0-9A-Fa-f]{6}$')]
+    [string]$CustomAccent = '#71d6ff',
+
+    [ValidateSet('soft', 'medium', 'strong')]
+    [string]$CustomGlass = 'medium',
 
     [switch]$Force
 )
@@ -133,25 +143,62 @@ if (-not (Test-Path -LiteralPath $corePath -PathType Leaf)) { throw "Theme core 
 if (-not (Test-Path -LiteralPath $sourceAssetPath -PathType Leaf)) { throw "Default theme artwork not found: '$sourceAssetPath'." }
 
 $mediaOverride = ''
-$customMediaSource = $null
-$customMediaName = $null
+$MediaPath = @($MediaPath1, $MediaPath2, $MediaPath3) | Where-Object { $_ }
+$customMediaSources = @()
+$customMediaNames = @()
 if ($MediaPath) {
-    $customMediaSource = (Resolve-Path -LiteralPath $MediaPath).Path
-    $allowedExtensions = @('.png', '.jpg', '.jpeg', '.webp', '.gif')
-    $extension = [System.IO.Path]::GetExtension($customMediaSource).ToLowerInvariant()
-    if ($allowedExtensions -notcontains $extension) {
-        throw 'Custom media must be a PNG, JPEG, WebP, or GIF.'
+    foreach ($item in $MediaPath | Select-Object -First 3) {
+        $source = (Resolve-Path -LiteralPath $item).Path
+        $allowedExtensions = @('.png', '.jpg', '.jpeg', '.webp', '.gif')
+        $extension = [System.IO.Path]::GetExtension($source).ToLowerInvariant()
+        if ($allowedExtensions -notcontains $extension) {
+            throw 'Custom media must be a PNG, JPEG, WebP, or GIF.'
+        }
+        $hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.Substring(0, 10).ToLowerInvariant()
+        $customMediaSources += $source
+        $customMediaNames += "user-media-$hash$extension"
     }
-    $hash = (Get-FileHash -LiteralPath $customMediaSource -Algorithm SHA256).Hash.Substring(0, 10).ToLowerInvariant()
-    $customMediaName = "user-media-$hash$extension"
-    $opacityValue = [Math]::Round($MediaOpacity / 100, 2).ToString([Globalization.CultureInfo]::InvariantCulture)
+    $images = 1..3 | ForEach-Object {
+        if ($_ -le $customMediaNames.Count) { "url(`"./github-skins-assets/$($customMediaNames[$_ - 1])`")" } else { 'none' }
+    }
+    $motionValue = switch ($MediaMotion) {
+        'float' { 'skin-companion-float 4.5s ease-in-out infinite' }
+        'bob' { 'skin-companion-bob 1.8s ease-in-out infinite' }
+        default { 'none' }
+    }
     $mediaOverride = @"
 body.theme-dark {
-  --skin-media: url("./github-skins-assets/$customMediaName");
-  --skin-media-opacity: $opacityValue;
-  --skin-media-blur: $($MediaBlur)px;
-  --skin-media-position: $MediaPosition;
-  --skin-media-fit: $MediaFit;
+  --skin-companion-1: $($images[0]);
+  --skin-companion-2: $($images[1]);
+  --skin-companion-3: $($images[2]);
+  --skin-companion-size: $($MediaSize)px;
+  --skin-companion-animation: $motionValue;
+}
+"@
+}
+
+$customThemeOverride = ''
+if ($Theme -eq 'custom-lab') {
+    $glassValues = switch ($CustomGlass) {
+        'soft' { @{ Alpha = '0.94'; Blur = '10px' } }
+        'strong' { @{ Alpha = '0.62'; Blur = '30px' } }
+        default { @{ Alpha = '0.78'; Blur = '20px' } }
+    }
+    $customThemeOverride = @"
+body.theme-dark {
+  --skin-canvas: $CustomCanvas;
+  --skin-panel: color-mix(in srgb, $CustomSurface $([Math]::Round([double]$glassValues.Alpha * 100))%, transparent);
+  --skin-panel-alt: color-mix(in srgb, $CustomSurface 88%, $CustomAccent);
+  --skin-panel-strong: color-mix(in srgb, $CustomSurface 92%, $CustomCanvas);
+  --skin-toolbar: color-mix(in srgb, $CustomSurface 78%, transparent);
+  --skin-input: color-mix(in srgb, $CustomCanvas 82%, $CustomSurface);
+  --skin-accent: $CustomAccent;
+  --skin-accent-hover: color-mix(in srgb, $CustomAccent 82%, white);
+  --skin-focus: $CustomAccent;
+  --skin-link: $CustomAccent;
+  --skin-link-hover: color-mix(in srgb, $CustomAccent 70%, white);
+  --skin-blur: $($glassValues.Blur);
+  --skin-dialog-blur: $($glassValues.Blur);
 }
 "@
 }
@@ -166,8 +213,8 @@ if ($PSCmdlet.ShouldProcess($stylePath, "Install '$Theme' for GitHub Desktop $($
         [System.IO.Directory]::CreateDirectory($assetRoot) | Out-Null
     }
     [System.IO.File]::Copy($sourceAssetPath, (Join-Path $assetRoot 'ember-bloom.png'), $true)
-    if ($customMediaSource) {
-        [System.IO.File]::Copy($customMediaSource, (Join-Path $assetRoot $customMediaName), $true)
+    for ($index = 0; $index -lt $customMediaSources.Count; $index++) {
+        [System.IO.File]::Copy($customMediaSources[$index], (Join-Path $assetRoot $customMediaNames[$index]), $true)
     }
 
     $baseCss = Remove-AllSkinBlocks -Content $current
@@ -181,6 +228,7 @@ $themeCss
 $coreCss
 
 $($mediaOverride.Trim())
+$($customThemeOverride.Trim())
 $MarkerEnd
 "@
     $patchedCss = "$($baseCss.TrimEnd())`r`n`r`n$($skinCss.Trim())`r`n"

@@ -54,8 +54,8 @@
   --section-gap: 144px;
   --section-gap-l: 176px;
   --control-height: 38px;
-  --rail-width: 248px;
-  --inspector-width: 286px;
+  --rail-width: 276px;
+  --inspector-width: 320px;
   --preview-min: 560px;
   --radius-card: 14px;
   --radius-panel: 10px;
@@ -133,6 +133,96 @@
   --preview-radius: 0px;
 }
 
+.desktop-preview[data-theme="hello-kitty-pop"] {
+  --preview-canvas: oklch(96% 0.018 12);
+  --preview-canvas-2: oklch(91% 0.035 8);
+  --preview-panel: oklch(99% 0.01 20 / 0.94);
+  --preview-panel-strong: oklch(94% 0.025 12 / 0.96);
+  --preview-line: oklch(57% 0.18 18 / 0.26);
+  --preview-text: oklch(25% 0.035 350);
+  --preview-muted: oklch(48% 0.055 350);
+  --preview-accent: oklch(64% 0.23 15);
+  --preview-accent-ink: oklch(99% 0.01 20);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 14px;
+}
+
+.desktop-preview[data-theme="sakura-night"] {
+  --preview-canvas: oklch(14% 0.035 335);
+  --preview-canvas-2: oklch(20% 0.055 335);
+  --preview-panel: oklch(19% 0.045 335 / 0.88);
+  --preview-panel-strong: oklch(12% 0.028 335 / 0.94);
+  --preview-line: oklch(78% 0.09 350 / 0.2);
+  --preview-text: oklch(95% 0.018 350);
+  --preview-muted: oklch(74% 0.055 350);
+  --preview-accent: oklch(78% 0.15 355);
+  --preview-accent-ink: oklch(15% 0.035 335);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 10px;
+}
+
+.desktop-preview[data-theme="mint-choco"] {
+  --preview-canvas: oklch(14% 0.025 55);
+  --preview-canvas-2: oklch(20% 0.035 55);
+  --preview-panel: oklch(18% 0.03 55 / 0.92);
+  --preview-panel-strong: oklch(11% 0.02 55 / 0.96);
+  --preview-line: oklch(81% 0.12 164 / 0.22);
+  --preview-text: oklch(95% 0.018 155);
+  --preview-muted: oklch(74% 0.045 155);
+  --preview-accent: oklch(82% 0.15 164);
+  --preview-accent-ink: oklch(13% 0.025 55);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 8px;
+}
+
+.desktop-preview[data-theme="moon-jelly"] {
+  --preview-canvas: oklch(13% 0.045 235);
+  --preview-canvas-2: oklch(20% 0.065 235);
+  --preview-panel: oklch(18% 0.055 235 / 0.82);
+  --preview-panel-strong: oklch(11% 0.038 235 / 0.94);
+  --preview-line: oklch(78% 0.12 200 / 0.22);
+  --preview-text: oklch(95% 0.018 205);
+  --preview-muted: oklch(74% 0.055 205);
+  --preview-accent: oklch(79% 0.15 198);
+  --preview-accent-ink: oklch(12% 0.035 235);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 16px;
+}
+
+.desktop-preview[data-theme="glass-prism"] {
+  --preview-canvas: oklch(12% 0.025 250);
+  --preview-canvas-2: oklch(19% 0.04 245);
+  --preview-panel: oklch(30% 0.04 240 / 0.52);
+  --preview-panel-strong: oklch(17% 0.035 245 / 0.72);
+  --preview-line: oklch(85% 0.08 210 / 0.25);
+  --preview-text: oklch(96% 0.012 215);
+  --preview-muted: oklch(76% 0.035 215);
+  --preview-accent: oklch(82% 0.14 210);
+  --preview-accent-ink: oklch(12% 0.025 250);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 18px;
+}
+
+.desktop-preview[data-theme="custom-lab"] {
+  --preview-canvas: #111827;
+  --preview-canvas-2: #1d2939;
+  --preview-panel: color-mix(in srgb, #243244 78%, transparent);
+  --preview-panel-strong: #202d3d;
+  --preview-line: color-mix(in srgb, #71d6ff 28%, transparent);
+  --preview-text: oklch(96% 0.012 220);
+  --preview-muted: oklch(76% 0.035 220);
+  --preview-accent: #71d6ff;
+  --preview-accent-ink: oklch(12% 0.025 240);
+  --preview-media: none;
+  --preview-media-opacity: 0;
+  --preview-radius: 14px;
+}
+
 [data-swatch="ember-bloom"] {
   --swatch-a: oklch(16% 0.025 45);
   --swatch-b: oklch(69% 0.2 43);
@@ -155,6 +245,42 @@
   --swatch-a: oklch(94% 0.012 72);
   --swatch-b: oklch(20% 0.025 30);
   --swatch-c: oklch(57% 0.2 28);
+}
+
+[data-swatch="hello-kitty-pop"] {
+  --swatch-a: oklch(97% 0.02 12);
+  --swatch-b: oklch(76% 0.13 350);
+  --swatch-c: oklch(61% 0.24 18);
+}
+
+[data-swatch="sakura-night"] {
+  --swatch-a: oklch(16% 0.04 335);
+  --swatch-b: oklch(78% 0.15 355);
+  --swatch-c: oklch(92% 0.06 20);
+}
+
+[data-swatch="mint-choco"] {
+  --swatch-a: oklch(16% 0.03 55);
+  --swatch-b: oklch(82% 0.15 164);
+  --swatch-c: oklch(72% 0.06 65);
+}
+
+[data-swatch="moon-jelly"] {
+  --swatch-a: oklch(15% 0.05 235);
+  --swatch-b: oklch(79% 0.15 198);
+  --swatch-c: oklch(72% 0.13 270);
+}
+
+[data-swatch="glass-prism"] {
+  --swatch-a: oklch(15% 0.035 250);
+  --swatch-b: oklch(82% 0.14 210);
+  --swatch-c: oklch(93% 0.04 220);
+}
+
+[data-swatch="custom-lab"] {
+  --swatch-a: #111827;
+  --swatch-b: #243244;
+  --swatch-c: #71d6ff;
 }
 
 @media (max-width: 60rem) {

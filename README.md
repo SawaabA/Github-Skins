@@ -8,6 +8,12 @@ A local Astro studio for previewing and installing custom GitHub Desktop skins. 
 - **Violet Static** — cool violet glass with a restrained electric signal.
 - **Acid Moss** — dense olive surfaces with a chartreuse accent.
 - **Paper Signal** — a bright editorial skin built from paper, ink, and red.
+- **Hello Kitty Pop** — milk-white panels, candy pink controls, and a red bow signal.
+- **Sakura Night** — midnight plum with cherry-blossom highlights.
+- **Mint Choco** — dark cocoa with a fresh mint accent.
+- **Moon Jelly** — deep ocean glass with luminous aqua controls.
+- **Glass Prism** — layered translucent graphite glass with an ice-blue signal.
+- **Custom Lab** — choose your own canvas, surface, accent, and glass strength.
 
 ## Run the studio
 
@@ -19,7 +25,7 @@ npm.cmd run dev
 
 Open <http://127.0.0.1:4321>. The server binds to localhost only.
 
-The media layer accepts PNG, JPEG, WebP, and animated GIF files up to 12 MB. You can change opacity, blur, position, and fit before installing. The installer backs up GitHub Desktop's renderer stylesheet, applies the selected skin, and copies custom media into a local assets folder. Restart GitHub Desktop after installing and use its dark appearance for the dark skins.
+The companion layer accepts up to three PNG, JPEG, WebP, or animated GIF files, each up to 12 MB. It arranges them from left to right in the lower open workspace instead of stretching them across the background. Choose a size and use Still, Float, or Playful Bob motion. The installer backs up GitHub Desktop's renderer stylesheet, applies the selected skin, and copies custom media into a local assets folder. Restart GitHub Desktop after installing and use its dark appearance for the dark skins.
 
 ## PowerShell installer
 
@@ -32,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme
 With your own image or GIF:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme ember-bloom -MediaPath "C:\path\to\background.gif" -MediaOpacity 48 -MediaPosition center -MediaFit cover
+powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme hello-kitty-pop -MediaPath1 "C:\path\to\character-1.gif" -MediaPath2 "C:\path\to\character-2.gif" -MediaSize 180 -MediaMotion float
 ```
 
 Other commands:
@@ -42,7 +48,7 @@ powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Status
 powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Uninstall
 ```
 
-Theme IDs: `ember-bloom`, `violet-static`, `acid-moss`, and `paper-signal`.
+Theme IDs: `ember-bloom`, `violet-static`, `acid-moss`, `paper-signal`, `hello-kitty-pop`, `sakura-night`, `mint-choco`, `moon-jelly`, `glass-prism`, and `custom-lab`.
 
 ## Updating GitHub Desktop
 

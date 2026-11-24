@@ -1,5 +1,5 @@
-import { A as AstroError, N as NoImageMetadata, U as UnsupportedImageFormat, l as MissingSharp } from './server_CDGGtRP2.mjs';
-import { b as baseService, d as detector, r as resolveDefaultOutputFormat, p as parseQuality } from './node_CJe-NR8e.mjs';
+import { A as AstroError, N as NoImageMetadata, U as UnsupportedImageFormat, l as MissingSharp } from './server_B3nvChBA.mjs';
+import { b as baseService, d as detector, r as resolveDefaultOutputFormat, p as parseQuality } from './node_BD0ZfI9N.mjs';
 
 let sharp;
 const qualityTable = {

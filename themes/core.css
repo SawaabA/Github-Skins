@@ -79,6 +79,35 @@ body.theme-dark #desktop-app-container::before {
   pointer-events: none;
 }
 
+body.theme-dark #desktop-app-contents {
+  position: relative;
+}
+
+body.theme-dark #desktop-app-contents::after {
+  position: absolute;
+  inset-inline: 24px;
+  bottom: 18px;
+  z-index: 3;
+  height: min(25vh, 220px);
+  content: "";
+  background-image: var(--skin-companion-1, none), var(--skin-companion-2, none), var(--skin-companion-3, none);
+  background-position: left bottom, center bottom, right bottom;
+  background-repeat: no-repeat;
+  background-size: var(--skin-companion-size, 180px) auto, var(--skin-companion-size, 180px) auto, var(--skin-companion-size, 180px) auto;
+  animation: var(--skin-companion-animation, none);
+  pointer-events: none;
+}
+
+@keyframes skin-companion-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes skin-companion-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+
 body.theme-dark #desktop-app-title-bar,
 body.theme-dark #desktop-app-toolbar {
   background: var(--skin-toolbar) !important;
@@ -207,5 +236,9 @@ body.theme-dark ::-webkit-scrollbar-thumb {
   body.theme-dark .list-item,
   body.theme-dark .repository-list-item {
     transition: none;
+  }
+
+  body.theme-dark #desktop-app-contents::after {
+    animation: none;
   }
 }
