@@ -32,6 +32,13 @@ rejection and conservative companion cleanup. CI now generates and uploads
 SHA256SUMS.txt with each platform's artifacts. Older local beta executables do
 not contain these follow-up source changes until rebuilt.
 
+Beta.2 follow-up: both local Windows targets built successfully; packaged
+installer.mjs and main.cjs match the current source byte-for-byte. Local checksums
+were regenerated. Intel and Apple Silicon Mac CI jobs passed tests, static build,
+package creation, checksum generation, and artifact upload in
+https://github.com/SawaabA/Github-Skins/actions/runs/45723167264.
+This is build verification on Mac runners, not interactive Mac theme testing.
+
 | Platform / case | Result (blank / pass / fail) | Version, notes, evidence |
 | --- | --- | --- |
 | Windows: package with `npm run package:win`; inspect expected installer and unpacked output in `release/` |  |  |
