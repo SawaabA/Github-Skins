@@ -3,6 +3,13 @@ import '@fontsource-variable/manrope';
 import '@fontsource-variable/syne';
 import { themes } from '../data/themes';
 import '../styles/app.css';
+const themeSources = import.meta.glob('../../themes/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const previewThemeCss = themes.map(theme => {
+  const source = themeSources[`../../themes/${theme.id}.css`] ?? '';
+  const declarations = source.match(/body\.theme-dark\s*\{([^}]+)\}/)?.[1] ?? '';
+  return `.desktop-preview[data-theme="${theme.id}"][data-theme] { ${declarations.replace(/(?:\.\.\/|\.\/)github-skins-assets\//g, '/assets/')}\n` +
+    `--preview-canvas:var(--skin-canvas);--preview-background:var(--skin-background,var(--skin-canvas));--preview-panel:var(--skin-panel);--preview-panel-strong:var(--skin-panel-strong);--preview-line:var(--skin-line);--preview-text:var(--skin-text);--preview-muted:var(--skin-muted);--preview-accent:var(--skin-accent);--preview-accent-ink:var(--skin-accent-ink);--preview-radius:var(--skin-radius);--preview-radius-small:var(--skin-radius-small);--preview-toolbar:var(--skin-toolbar);--preview-input:var(--skin-input);--preview-blur:var(--skin-blur);--preview-media:var(--skin-media);--preview-media-opacity:var(--skin-media-opacity);--preview-media-blur:var(--skin-media-blur);--preview-media-position:var(--skin-media-position);--preview-media-fit:var(--skin-media-fit); }`;
+}).join('\n');
 ---
 
 <!doctype html>
@@ -13,24 +20,26 @@ import '../styles/app.css';
     <meta name="description" content="Preview and install custom visual skins for GitHub Desktop." />
     <title>GitHub Desktop Skin Studio</title>
     <style is:global>html, body { overflow-x: clip; }</style>
+    <style is:inline set:html={previewThemeCss}></style>
   </head>
   <body>
     <a class="skip-link" href="#studio">Skip to theme studio</a>
 
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Skin Studio home">
+      <a class="brand" href="#studio" aria-label="Skin Studio home">
         <span class="brand-mark" aria-hidden="true"></span>
         <span>Skin Studio</span>
       </a>
-      <p>GitHub Desktop 3.7.0</p>
-      <span class="connection" role="status">Ready on this computer</span>
+      <p>YOUR DESKTOP, YOUR ATMOSPHERE</p>
+      <span class="connection" data-connection role="status">Checking GitHub Desktop…</span>
     </header>
 
     <main class="studio" id="studio">
       <aside class="theme-rail" aria-labelledby="themes-title">
         <div class="rail-heading">
-          <h1 id="themes-title">Theme library</h1>
-          <p>Pick a preset or build your own system.</p>
+          <span class="eyebrow">01 / FOUNDATION</span>
+          <h1 id="themes-title">Make it yours.</h1>
+          <p>A new atmosphere for your everyday workspace.</p>
         </div>
 
         <div class="theme-list" role="radiogroup" aria-label="Available skins">
@@ -58,6 +67,7 @@ import '../styles/app.css';
       <section class="stage-column" aria-labelledby="preview-title">
         <div class="stage-heading">
           <div>
+            <span class="eyebrow">LIVE WORKSPACE</span>
             <h2 id="preview-title">Ember Bloom</h2>
             <p id="preview-description">Smoked glass over a mineral-orange image layer.</p>
           </div>
@@ -68,14 +78,22 @@ import '../styles/app.css';
           </button>
         </div>
 
+        <div class="preview-calibration" aria-label="Preview calibration">
+          <label>Window chrome <select data-preview-platform><option value="win32">Windows</option><option value="darwin">macOS</option></select></label>
+          <label>Width <input data-preview-width type="number" min="640" max="2560" value="962" step="1" /></label>
+          <span aria-hidden="true">×</span>
+          <label>Height <input data-preview-height type="number" min="480" max="1600" value="661" step="1" /></label>
+        </div>
         <div class="desktop-preview-frame" data-preview-frame>
         <div class="desktop-preview" data-preview data-theme="ember-bloom">
           <div class="preview-media" data-preview-media aria-hidden="true"></div>
           <div class="preview-scrim" aria-hidden="true"></div>
 
           <div class="app-menu">
+            <span class="mac-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="octocat" aria-hidden="true">GH</span>
             <span>File</span><span>Edit</span><span>View</span><span>Repository</span><span>Branch</span><span>Help</span>
+            <span class="window-actions" aria-hidden="true">—　□　×</span>
           </div>
 
           <div class="app-toolbar">
@@ -121,10 +139,12 @@ import '../styles/app.css';
           </div>
         </div>
         </div>
+        <div class="preview-caption"><span><i></i> Changes appear as you edit</span><span>Layout simulation · actual app may vary</span></div>
       </section>
 
       <aside class="inspector" aria-labelledby="inspector-title">
         <div class="inspector-heading">
+          <span class="eyebrow">02 / PERSONAL TOUCH</span>
           <h2 id="inspector-title">Companion dock</h2>
           <p>Add up to three images, then drag their numbered markers anywhere in the preview.</p>
         </div>
@@ -174,12 +194,15 @@ import '../styles/app.css';
           </fieldset>
 
           <button class="install-button" type="submit" data-install-button>Apply to GitHub Desktop</button>
-          <p class="form-status" data-form-status role="status">GitHub Desktop must restart after installation.</p>
+          <button class="restore-button" type="button" data-restore>Restore original appearance</button>
+          <p class="form-status" data-form-status role="status">Close GitHub Desktop before applying. A backup is kept for restoration.</p>
         </form>
       </aside>
     </main>
 
     <script>
+      type NativeResult = { ok: boolean; message: string; warning?: string; installed?: boolean; version?: string; platform?: string };
+      declare global { interface Window { skinStudio?: { platform: string; status(): Promise<NativeResult>; restore(): Promise<NativeResult>; apply(settings: Record<string, unknown>, media: Array<{name: string; type: string; bytes: number[]}>): Promise<NativeResult> } } }
       const choices = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')];
       const previewFrame = document.querySelector<HTMLDivElement>('[data-preview-frame]')!;
       const preview = document.querySelector<HTMLDivElement>('[data-preview]')!;
@@ -214,9 +237,47 @@ import '../styles/app.css';
       let selectedFiles: File[] = [];
       let selectedScales: string[] = [];
       let selectedPositions: Array<{ x: number; y: number }> = [];
+      const mediaDimensions = new WeakMap<File, {width: number; height: number}>();
+      const widthInput = document.querySelector<HTMLInputElement>('[data-preview-width]')!;
+      const heightInput = document.querySelector<HTMLInputElement>('[data-preview-height]')!;
+      const platformInput = document.querySelector<HTMLSelectElement>('[data-preview-platform]')!;
+      const customControls = [customSurface, customAccent, customText, gradientStart, gradientEnd, gradientDirection, customGlass, customCorners, customFont];
+      const saveSettings = () => {
+        try { localStorage.setItem('skin-studio-settings', JSON.stringify({ theme: activeTheme, values: customControls.map(control => control.value), scales: selectedScales, positions: selectedPositions, width: widthInput.value, height: heightInput.value, platform: platformInput.value })); } catch { /* Storage can be unavailable in restricted sessions. */ }
+      };
+      const mediaDatabase = new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('skin-studio-draft', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('media');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const persistMedia = async () => {
+        try {
+          const database = await mediaDatabase;
+          const transaction = database.transaction('media', 'readwrite');
+          transaction.objectStore('media').put(selectedFiles, 'files');
+        } catch { status.textContent = 'Your images are available for this session. Local draft storage is unavailable.'; }
+      };
 
       const defaultPositions = [{ x: 8, y: 88 }, { x: 50, y: 88 }, { x: 92, y: 88 }];
       const clampPosition = (value: number) => Math.max(0, Math.min(100, Math.round(value)));
+      const companionGeometry = (index: number) => {
+        const size = Number(selectedScales[index]) || 170;
+        const natural = mediaDimensions.get(selectedFiles[index]);
+        return {width: size, height: size * (natural ? natural.height / natural.width : 1)};
+      };
+      const markerCenter = (index: number) => {
+        const image = companionGeometry(index);
+        const position = selectedPositions[index];
+        return {x: (handleLayer.clientWidth - image.width) * position.x / 100 + image.width / 2, y: (handleLayer.clientHeight - image.height) * position.y / 100 + image.height / 2};
+      };
+      const syncMarker = (index: number) => {
+        if (!selectedPositions[index]) return;
+        const handle = handleLayer.querySelector<HTMLButtonElement>(`[data-companion-handle="${index}"]`);
+        const center = markerCenter(index);
+        if (handle) { handle.style.left = `${center.x}px`; handle.style.top = `${center.y}px`; }
+      };
+      new ResizeObserver(() => selectedFiles.forEach((_, index) => syncMarker(index))).observe(handleLayer);
 
       const setPosition = (index: number, x: number, y: number) => {
         if (!selectedPositions[index]) return;
@@ -224,18 +285,18 @@ import '../styles/app.css';
         const position = selectedPositions[index];
         preview.style.setProperty(`--companion-x-${index + 1}`, `${position.x}%`);
         preview.style.setProperty(`--companion-y-${index + 1}`, `${position.y}%`);
-        const handle = handleLayer.querySelector<HTMLButtonElement>(`[data-companion-handle="${index}"]`);
-        if (handle) { handle.style.left = `${position.x}%`; handle.style.top = `${position.y}%`; }
+        syncMarker(index);
         const xInput = orderList.querySelector<HTMLInputElement>(`[data-position-x="${index}"]`);
         const yInput = orderList.querySelector<HTMLInputElement>(`[data-position-y="${index}"]`);
         const output = orderList.querySelector<HTMLOutputElement>(`[data-position-output="${index}"]`);
         if (xInput) xInput.value = String(position.x);
         if (yInput) yInput.value = String(position.y);
         if (output) output.value = `${position.x}, ${position.y}`;
+        saveSettings();
       };
 
       const clearCustomPreview = () => {
-        ['--preview-background', '--preview-canvas', '--preview-canvas-2', '--preview-panel', '--preview-panel-strong', '--preview-line', '--preview-accent', '--preview-text', '--preview-muted', '--preview-radius', '--preview-font'].forEach((name) => preview.style.removeProperty(name));
+        ['--preview-background', '--preview-canvas', '--preview-canvas-2', '--preview-panel', '--preview-panel-strong', '--preview-toolbar', '--preview-input', '--preview-blur', '--preview-accent', '--preview-text', '--preview-muted', '--preview-radius', '--preview-radius-small', '--preview-font'].forEach((name) => preview.style.removeProperty(name));
       };
 
       const syncCustomTheme = () => {
@@ -251,11 +312,14 @@ import '../styles/app.css';
         preview.style.setProperty('--preview-canvas-2', `color-mix(in srgb, ${gradientStart.value} 72%, ${customSurface.value})`);
         preview.style.setProperty('--preview-panel', `color-mix(in srgb, ${customSurface.value} ${alpha}, transparent)`);
         preview.style.setProperty('--preview-panel-strong', `color-mix(in srgb, ${customSurface.value} 92%, ${gradientStart.value})`);
-        preview.style.setProperty('--preview-line', `color-mix(in srgb, ${customAccent.value} 28%, transparent)`);
+        preview.style.setProperty('--preview-toolbar', `color-mix(in srgb, ${customSurface.value} 78%, transparent)`);
+        preview.style.setProperty('--preview-input', `color-mix(in srgb, ${gradientStart.value} 82%, ${customSurface.value})`);
+        preview.style.setProperty('--preview-blur', customGlass.value === 'strong' ? '30px' : customGlass.value === 'soft' ? '10px' : '20px');
         preview.style.setProperty('--preview-accent', customAccent.value);
         preview.style.setProperty('--preview-text', customText.value);
         preview.style.setProperty('--preview-muted', `color-mix(in srgb, ${customText.value} 68%, ${customSurface.value})`);
         preview.style.setProperty('--preview-radius', radius);
+        preview.style.setProperty('--preview-radius-small', customCorners.value === 'square' ? '0px' : customCorners.value === 'soft' ? '5px' : customCorners.value === 'bubble' ? '16px' : '10px');
         preview.style.setProperty('--preview-font', font);
       };
 
@@ -269,19 +333,34 @@ import '../styles/app.css';
         choices.forEach((choice) => choice.setAttribute('aria-checked', String(choice.dataset.themeChoice === id)));
         creator.hidden = id !== 'custom-lab';
         if (id === 'custom-lab') syncCustomTheme(); else clearCustomPreview();
+        saveSettings();
       };
 
       choices.forEach((choice) => choice.addEventListener('click', () => setTheme(choice.dataset.themeChoice ?? 'ember-bloom')));
+      choices.forEach((choice, index) => choice.addEventListener('keydown', event => {
+        const direction = ['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 0;
+        if (!direction) return;
+        event.preventDefault();
+        const next = choices[(index + direction + choices.length) % choices.length];
+        setTheme(next.dataset.themeChoice!); next.focus();
+      }));
 
-      const syncFiles = () => {
+      const syncFiles = (announce = true) => {
         mediaUrls.forEach((url) => URL.revokeObjectURL(url));
         mediaUrls = selectedFiles.map((file) => URL.createObjectURL(file));
+        selectedFiles.forEach((file, index) => {
+          if (mediaDimensions.has(file)) return;
+          const image = new Image();
+          image.onload = () => {
+            if (!image.naturalWidth) return;
+            mediaDimensions.set(file, {width: image.naturalWidth, height: image.naturalHeight});
+            selectedFiles.forEach((item, currentIndex) => { if (item === file) syncMarker(currentIndex); });
+          };
+          image.src = mediaUrls[index];
+        });
         for (let index = 0; index < 3; index += 1) {
           preview.style.setProperty(`--custom-media-${index + 1}`, mediaUrls[index] ? `url("${mediaUrls[index]}")` : 'none');
         }
-        const transfer = new DataTransfer();
-        selectedFiles.forEach((file) => transfer.items.add(file));
-        fileInput.files = transfer.files;
         orderList.replaceChildren();
         handleLayer.replaceChildren();
         selectedFiles.forEach((file, index) => {
@@ -297,7 +376,7 @@ import '../styles/app.css';
           [['110', 'Small'], ['170', 'Medium'], ['230', 'Large'], ['290', 'Extra large']].forEach(([value, label]) => {
             const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = selectedScales[index] === value; scale.append(option);
           });
-          scale.addEventListener('change', () => { selectedScales[index] = scale.value; preview.style.setProperty(`--companion-size-${index + 1}`, `${scale.value}px`); });
+          scale.addEventListener('change', () => { selectedScales[index] = scale.value; preview.style.setProperty(`--companion-size-${index + 1}`, `${scale.value}px`); syncMarker(index); saveSettings(); });
           const earlier = document.createElement('button');
           earlier.type = 'button'; earlier.textContent = 'Earlier'; earlier.disabled = index === 0;
           earlier.addEventListener('click', () => {
@@ -314,7 +393,10 @@ import '../styles/app.css';
             [selectedPositions[index], selectedPositions[index + 1]] = [selectedPositions[index + 1], selectedPositions[index]];
             syncFiles();
           });
-          controls.append(scale, earlier, later);
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.textContent = 'Remove'; remove.setAttribute('aria-label', `Remove ${file.name}`);
+          remove.addEventListener('click', () => { selectedFiles.splice(index, 1); selectedScales.splice(index, 1); selectedPositions.splice(index, 1); syncFiles(); });
+          controls.append(scale, earlier, later, remove);
 
           const placement = document.createElement('div');
           placement.className = 'placement-controls';
@@ -338,6 +420,12 @@ import '../styles/app.css';
           handle.dataset.companionHandle = String(index);
           handle.textContent = String(index + 1);
           handle.setAttribute('aria-label', `Drag to place ${file.name}`);
+          handle.addEventListener('keydown', (event) => {
+            const movement: Record<string, [number, number]> = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+            if (!movement[event.key]) return;
+            event.preventDefault(); const [x, y] = movement[event.key];
+            setPosition(index, selectedPositions[index].x + x, selectedPositions[index].y + y);
+          });
           handleLayer.append(handle);
 
           row.append(rank, name, controls, placement);
@@ -346,46 +434,110 @@ import '../styles/app.css';
           setPosition(index, selectedPositions[index].x, selectedPositions[index].y);
         });
         orderList.hidden = selectedFiles.length === 0;
-        fileName.textContent = `${selectedFiles.length} companion${selectedFiles.length === 1 ? '' : 's'} selected`;
+        fileName.textContent = selectedFiles.length ? `${selectedFiles.length} companion${selectedFiles.length === 1 ? '' : 's'} selected` : 'Add companions';
         const markerNames = selectedFiles.map((_, index) => index + 1);
-        fileMeta.textContent = selectedFiles.length > 1 ? `Drag markers ${markerNames.join(' and ')} in the preview` : 'Drag marker 1 in the preview';
-        status.textContent = 'Drag a numbered marker to place each companion.';
+        fileMeta.textContent = selectedFiles.length > 1 ? `Drag markers ${markerNames.join(' and ')} in the preview` : selectedFiles.length ? 'Drag marker 1 in the preview' : 'PNG, JPEG, WebP or GIF, up to 12 MB each';
+        if (announce) status.textContent = selectedFiles.length ? 'Drag a numbered marker to place each companion.' : 'Add up to three images to personalize your workspace.';
+        saveSettings();
+        void persistMedia();
       };
 
       fileInput.addEventListener('change', () => {
-        selectedFiles = [...(fileInput.files ?? [])].slice(0, 3);
-        if (!selectedFiles.length) return;
+        const incoming = [...(fileInput.files ?? [])];
+        fileInput.value = '';
+        if (!incoming.length) return;
+        if (incoming.some(file => !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > 12 * 1024 * 1024)) { status.textContent = 'Choose PNG, JPEG, WebP or GIF files under 12 MB each.'; return; }
+        if (selectedFiles.length + incoming.length > 3) { status.textContent = 'Three companions fit in a workspace. Remove one before adding more.'; return; }
+        selectedFiles.push(...incoming);
         selectedScales = selectedFiles.map((_, index) => selectedScales[index] ?? '170');
         selectedPositions = selectedFiles.map((_, index) => selectedPositions[index] ?? { ...defaultPositions[index] });
         syncFiles();
       });
 
       let draggingIndex: number | null = null;
+      let dragOffset = {x: 0, y: 0};
+      const localPointer = (event: PointerEvent) => {
+        const bounds = handleLayer.getBoundingClientRect();
+        return {x: (event.clientX - bounds.left) * handleLayer.clientWidth / bounds.width, y: (event.clientY - bounds.top) * handleLayer.clientHeight / bounds.height};
+      };
       const positionFromPointer = (event: PointerEvent) => {
         if (draggingIndex === null) return;
-        const bounds = handleLayer.getBoundingClientRect();
-        setPosition(draggingIndex, ((event.clientX - bounds.left) / bounds.width) * 100, ((event.clientY - bounds.top) / bounds.height) * 100);
+        const pointer = localPointer(event);
+        const image = companionGeometry(draggingIndex);
+        const availableX = handleLayer.clientWidth - image.width;
+        const availableY = handleLayer.clientHeight - image.height;
+        setPosition(draggingIndex, Math.abs(availableX) < .001 ? selectedPositions[draggingIndex].x : (pointer.x - dragOffset.x - image.width / 2) / availableX * 100, Math.abs(availableY) < .001 ? selectedPositions[draggingIndex].y : (pointer.y - dragOffset.y - image.height / 2) / availableY * 100);
       };
       handleLayer.addEventListener('pointerdown', (event) => {
         const handle = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-companion-handle]');
         if (!handle) return;
         draggingIndex = Number(handle.dataset.companionHandle);
+        const pointer = localPointer(event);
+        const center = markerCenter(draggingIndex);
+        dragOffset = {x: pointer.x - center.x, y: pointer.y - center.y};
         handle.setPointerCapture(event.pointerId);
         handleLayer.classList.add('is-dragging');
-        positionFromPointer(event);
+        event.preventDefault();
       });
       handleLayer.addEventListener('pointermove', (event) => { if (draggingIndex !== null) positionFromPointer(event); });
       const finishDrag = () => { draggingIndex = null; handleLayer.classList.remove('is-dragging'); };
       handleLayer.addEventListener('pointerup', finishDrag);
       handleLayer.addEventListener('pointercancel', finishDrag);
-      [customSurface, customAccent, customText, gradientStart, gradientEnd, gradientDirection, customGlass, customCorners, customFont].forEach((control) => control.addEventListener('input', syncCustomTheme));
+      customControls.forEach((control) => control.addEventListener('input', () => { syncCustomTheme(); saveSettings(); }));
 
       const syncPreviewScale = () => {
-        const scale = Math.min(previewFrame.clientWidth / 962, previewFrame.clientHeight / 661);
+        const width = Math.max(640, Math.min(2560, Number(widthInput.value) || 962));
+        const height = Math.max(480, Math.min(1600, Number(heightInput.value) || 661));
+        preview.style.width = `${width}px`; preview.style.height = `${height}px`;
+        previewFrame.style.aspectRatio = previewFrame.classList.contains('is-expanded') ? 'auto' : `${width} / ${height}`;
+        preview.dataset.platform = platformInput.value;
+        const scale = Math.min(previewFrame.clientWidth / width, previewFrame.clientHeight / height);
         preview.style.setProperty('--preview-scale', String(scale));
       };
       new ResizeObserver(syncPreviewScale).observe(previewFrame);
       syncPreviewScale();
+      [widthInput, heightInput, platformInput].forEach(control => control.addEventListener('input', () => { syncPreviewScale(); saveSettings(); }));
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && previewFrame.classList.contains('is-expanded')) fullscreenButton.click(); });
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('skin-studio-settings') ?? 'null');
+        if (saved) {
+          customControls.forEach((control, index) => { if (saved.values?.[index]) control.value = saved.values[index]; });
+          selectedScales = saved.scales ?? []; selectedPositions = saved.positions ?? [];
+          widthInput.value = saved.width ?? '962'; heightInput.value = saved.height ?? '661'; platformInput.value = saved.platform ?? 'win32';
+          setTheme(saved.theme); syncPreviewScale();
+        } else if (window.skinStudio?.platform === 'darwin') { platformInput.value = 'darwin'; syncPreviewScale(); }
+      } catch { /* Ignore an obsolete saved draft. */ }
+      const connection = document.querySelector<HTMLElement>('[data-connection]')!;
+      const restoreButton = document.querySelector<HTMLButtonElement>('[data-restore]')!;
+      const checkNative = async () => {
+        if (!window.skinStudio) { connection.textContent = 'Preview mode'; status.textContent = 'Open the Skin Studio desktop app to apply or restore skins.'; installButton.disabled = true; restoreButton.disabled = true; return; }
+        try {
+          const result = await window.skinStudio.status();
+          connection.textContent = result.ok ? `GitHub Desktop${result.version ? ` ${result.version}` : ''} detected` : 'GitHub Desktop not found';
+          installButton.disabled = !result.ok; restoreButton.disabled = !result.ok || !result.installed;
+          if (result.message || result.warning) status.textContent = [result.message, result.warning].filter(Boolean).join(' ');
+        } catch { connection.textContent = 'Detection unavailable'; installButton.disabled = true; restoreButton.disabled = true; status.textContent = 'Could not check GitHub Desktop. Reopen Skin Studio to try again.'; }
+      };
+      void checkNative();
+      void (async () => {
+        try {
+          const database = await mediaDatabase;
+          const request = database.transaction('media').objectStore('media').get('files');
+          request.onsuccess = () => {
+            if (selectedFiles.length || !Array.isArray(request.result)) return;
+            selectedFiles = request.result.filter((file: unknown): file is File => file instanceof File).slice(0, 3);
+            selectedScales = selectedFiles.map((_, index) => selectedScales[index] ?? '170');
+            selectedPositions = selectedFiles.map((_, index) => selectedPositions[index] ?? {...defaultPositions[index]});
+            if (selectedFiles.length) syncFiles(false);
+          };
+        } catch { /* Draft media storage is optional. */ }
+      })();
+      restoreButton.addEventListener('click', async () => {
+        if (!window.skinStudio) return;
+        restoreButton.disabled = true;
+        try { const result = await window.skinStudio.restore(); await checkNative(); status.textContent = result.message; } catch (error) { status.textContent = error instanceof Error ? error.message : 'Restoration failed.'; restoreButton.disabled = false; }
+      });
 
       fullscreenButton.addEventListener('click', () => {
         const expanding = !previewFrame.classList.contains('is-expanded');
@@ -406,18 +558,18 @@ import '../styles/app.css';
         installButton.setAttribute('aria-busy', 'true');
         installButton.textContent = 'Installing skin…';
         status.textContent = 'Backing up and patching GitHub Desktop.';
-        const data = new FormData(form);
-        data.set('theme', activeTheme);
-        selectedScales.forEach((scale, index) => data.set(`size${index + 1}`, scale));
-        selectedPositions.forEach((position, index) => {
-          data.set(`x${index + 1}`, String(position.x));
-          data.set(`y${index + 1}`, String(position.y));
-        });
+        const settings: Record<string, unknown> = Object.fromEntries(new FormData(form));
+        delete settings.media;
+        settings.theme = activeTheme;
+        settings.customCanvas = gradientStart.value;
+        settings.sizes = selectedScales.map(Number);
+        settings.positions = selectedPositions;
         try {
-          const response = await fetch('/api/install', { method: 'POST', body: data });
-          const result = await response.json();
-          if (!response.ok || !result.ok) throw new Error(result.message);
-          status.textContent = 'Installed. Restart GitHub Desktop to see the new skin.';
+          if (!window.skinStudio) throw new Error('Open the desktop app to apply this skin.');
+          const media = await Promise.all(selectedFiles.map(async file => ({name: file.name, type: file.type, bytes: Array.from(new Uint8Array(await file.arrayBuffer()))})));
+          const result = await window.skinStudio.apply(settings, media);
+          if (!result.ok) throw new Error(result.message);
+          await checkNative(); status.textContent = [result.message, result.warning].filter(Boolean).join(' ');
         } catch (error) {
           status.textContent = error instanceof Error ? error.message : 'The skin could not be installed.';
         } finally {

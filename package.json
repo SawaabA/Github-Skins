@@ -1,25 +1,36 @@
 {
   "name": "github-desktop-skin-reactor",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.1",
+  "description": "An offline theme and companion studio for GitHub Desktop",
+  "main": "desktop/main.cjs",
+  "author": "SawaabA",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
-    "preview": "astro preview"
-  },
-  "dependencies": {
-    "@astrojs/node": "10.1.4",
-    "@fontsource-variable/manrope": "latest",
-    "@fontsource-variable/syne": "latest",
-    "astro": "6.4.8"
+    "build": "node scripts/build.mjs",
+    "preview": "astro preview",
+    "desktop": "npm run build && node scripts/launch.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "package:win": "npm run build && electron-builder --win --x64 --publish never",
+    "package:mac": "npm run build && electron-builder --mac --arm64 --x64 --publish never",
+    "package:dir": "npm run build && electron-builder --dir --publish never"
   },
   "devDependencies": {
+    "@fontsource-variable/manrope": "latest",
+    "@fontsource-variable/syne": "latest",
+    "astro": "7.4.13",
+    "sharp": "0.35.5",
+    "node": "22.23.5",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
     "@astrojs/check": "0.9.7",
     "@types/node": "latest",
     "typescript": "latest"
   },
   "overrides": {
+    "app-builder-lib": { "minimatch": "11.0.1" },
+    "@electron/universal": { "minimatch": "11.0.1" },
     "sharp": "0.35.5",
     "unifont": "0.7.4"
   }

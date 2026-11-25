@@ -1,2 +1,8 @@
 node_modules/
 .runtime/
+dist/
+.astro/
+release/
+test-results/
+build/icon.png
+build/icon.ico

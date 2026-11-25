@@ -1,61 +1,38 @@
 # GitHub Desktop Skin Reactor
 
-A local Astro studio for previewing and installing custom GitHub Desktop skins. Pick one of four visual systems, add an optional image or animated GIF, tune its placement, and install the result without manually editing GitHub Desktop files.
+Skin Studio is a local Electron app for choosing and installing visual themes for GitHub Desktop. Version `0.2.0-beta.1` is a prerelease: packaging and platform behavior still need hands-on verification. It modifies GitHub Desktop's installed renderer resources, so keep a backup and expect to reinstall a skin after GitHub Desktop updates.
 
-## Included skins
+## What’s included
 
-- **Ember Bloom** — smoked glass over an original mineral-orange artwork.
-- **Violet Static** — cool violet glass with a restrained electric signal.
-- **Acid Moss** — dense olive surfaces with a chartreuse accent.
-- **Paper Signal** — a bright editorial skin built from paper, ink, and red.
-- **Hello Kitty Pop** — milk-white panels, candy pink controls, and a red bow signal.
-- **Sakura Night** — midnight plum with cherry-blossom highlights.
-- **Mint Choco** — dark cocoa with a fresh mint accent.
-- **Moon Jelly** — deep ocean glass with luminous aqua controls.
-- **Glass Prism** — layered translucent graphite glass with an ice-blue signal.
-- **Custom Lab** — choose your own canvas, surface, accent, and glass strength.
+- Ten themes: Ember Bloom, Violet Static, Acid Moss, Paper Signal, Hello Kitty Pop, Sakura Night, Mint Choco, Moon Jelly, Glass Prism, and Custom Lab.
+- Custom Lab controls for colors, surfaces, glass strength, typography, corners, and gradient.
+- Up to three PNG, JPEG, WebP, or animated GIF companions (12 MB each), with ordering, individual scale, and free placement in the workspace.
+- A live calibrated preview. It is a simplified recreation of GitHub Desktop, not a pixel-perfect or guaranteed representation of the installed app.
+- A Windows installer and a macOS package are intended build outputs. macOS remains experimental and requires testing on real Macs.
 
-Custom Lab also controls text color, gradient start and end colors, gradient direction, font family, and corner style. Its preview updates live before installation.
+Astro is used only to compile the static UI. The desktop app runs from Electron; it does not start an Astro server. The installer communicates with the host through Electron IPC and applies the skin to GitHub Desktop's local `resources/app/renderer.css`.
 
-## Run the studio
+## Build
+
+Requires Node.js/npm and the platform build tools required by Electron Builder. From the repository root:
 
 ```powershell
 npm.cmd install
-$env:ASTRO_TELEMETRY_DISABLED='1'
-npm.cmd run dev
+npm.cmd run desktop
 ```
 
-Open <http://127.0.0.1:4321>. The server binds to localhost only.
+To package for the current platform or Windows, use `npm run package:win`; for macOS, use `npm run package:mac`. Build artifacts are written to `release/`. A macOS build made with the resource patch is experimental: patching packaged app resources invalidates the original code signature. Signed and notarized release credentials are not configured.
 
-The companion layer accepts up to three PNG, JPEG, WebP, or animated GIF files, each up to 12 MB. It arranges them from left to right in the lower open workspace. Ordering controls choose exactly which file appears first, second, and third, and every file has its own Small, Medium, Large, or Extra large scale. The installer backs up GitHub Desktop's renderer stylesheet, applies the selected skin, and copies custom media into a local assets folder. Restart GitHub Desktop after installing and use its dark appearance for the dark skins.
+See [docs/RELEASE.md](docs/RELEASE.md) for release gates and [docs/QA.md](docs/QA.md) for the manual test checklist. Do not distribute a beta build as a supported release until the relevant platform checklist has been completed.
 
-## PowerShell installer
+## Legacy PowerShell installer
 
-Install directly from a terminal:
+`GitHubSkin.ps1` remains available for existing Windows workflows. For example:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme ember-bloom
-```
-
-With your own image or GIF:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Install -Theme hello-kitty-pop -MediaPath1 "C:\path\to\character-1.gif" -MediaPath2 "C:\path\to\character-2.gif" -MediaSize1 170 -MediaSize2 230
-```
-
-Other commands:
-
-```powershell
 powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Status
 powershell -ExecutionPolicy Bypass -File .\GitHubSkin.ps1 -Action Uninstall
 ```
 
-Theme IDs: `ember-bloom`, `violet-static`, `acid-moss`, `paper-signal`, `hello-kitty-pop`, `sakura-night`, `mint-choco`, `moon-jelly`, `glass-prism`, and `custom-lab`.
-
-## Updating GitHub Desktop
-
-GitHub Desktop updates replace its bundled renderer files. If a skin disappears after an update, open the studio and install it again. The script automatically targets the newest installed GitHub Desktop version and creates a backup before patching.
-
-## Development note
-
-This project is pinned to Astro 6 because the current machine uses Node 22.13.1. Keep the studio local. Before exposing it on a network, upgrade Node to at least 22.23.4, move to Astro 7, and re-run `npm audit`; the Astro 6 dependency tree currently reports three advisories.
+The desktop app is the primary interface. The PowerShell script is retained as a legacy path and may not expose every desktop feature.

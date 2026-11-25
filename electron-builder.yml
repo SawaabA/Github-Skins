@@ -1,0 +1,38 @@
+appId: com.sawaaba.skinstudio
+productName: Skin Studio
+directories:
+  output: release
+files:
+  - dist/**/*
+  - desktop/**/*
+  - package.json
+  - '!node_modules/**/*'
+extraResources:
+  - from: themes
+    to: themes
+  - from: public/assets
+    to: assets
+asar: true
+artifactName: Skin-Studio-${version}-${os}-${arch}.${ext}
+win:
+  icon: build/icon.ico
+  target:
+    - nsis
+    - portable
+nsis:
+  artifactName: Skin-Studio-${version}-win-${arch}-Setup.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+portable:
+  artifactName: Skin-Studio-${version}-win-${arch}-Portable.${ext}
+mac:
+  icon: build/icon.png
+  category: public.app-category.developer-tools
+  target:
+    - dmg
+    - zip
+  hardenedRuntime: true
+dmg:
+  title: Skin Studio
