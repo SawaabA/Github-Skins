@@ -16,18 +16,28 @@ Recorded on 2026-11-25 for `0.2.0-beta.1`:
 
 These checks do not replace the manual platform and clean-machine cases below.
 
-Local UI smoke-test note: this managed Windows workspace blocks Electron's
-AppContainer sandbox from traversing the project directory, producing an
-`electron.exe` breakpoint before a window opens. This is an environment
-permission failure, not a renderer or installer test result; verify the
-packaged executable on a normal clean Windows account before release.
+Local UI smoke-test failed: Electron logged sandbox directory access and
+profile permission errors, then crashed before opening a window. An environment
+permission issue is suspected, but the cause is not isolated and the packaged
+application has not passed a launch test. Verify on a clean Windows account.
+
+Follow-up: launching `node scripts/launch.mjs` outside the restricted command
+sandbox succeeded. The UI rendered, detected GitHub Desktop 3.7.0 through IPC,
+and restored three saved GIF companions in the preview. This verifies the
+development launch on this account only; packaged and clean-machine tests remain
+outstanding. No sandbox-disabling application change was needed.
+
+Installer follow-up: 12 automated tests pass, including early oversized-array
+rejection and conservative companion cleanup. CI now generates and uploads
+SHA256SUMS.txt with each platform's artifacts. Older local beta executables do
+not contain these follow-up source changes until rebuilt.
 
 | Platform / case | Result (blank / pass / fail) | Version, notes, evidence |
 | --- | --- | --- |
 | Windows: package with `npm run package:win`; inspect expected installer and unpacked output in `release/` |  |  |
 | Windows: install on a clean machine/account; launch Skin Studio |  |  |
 | Windows: install a theme; confirm stylesheet/resources and GitHub Desktop launch |  |  |
-| Windows: restore/uninstall; confirm original stylesheet is restored and companion resources are removed safely |  |  |
+| Windows: restore/uninstall; confirm original stylesheet is restored and hash-verified companions referenced by the removed theme are deleted; modified, unknown, and still-referenced assets are preserved |  |  |
 | Windows: repeat install/restore and test after a GitHub Desktop update or version change |  |  |
 | Themes: select each of the nine presets and Custom Lab; verify UI updates and installation targets the selected theme |  |  |
 | Custom Lab: change every supported color, gradient, typography, corner, and glass control; verify live preview and installed CSS |  |  |

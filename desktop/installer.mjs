@@ -115,8 +115,9 @@ async function prepareMedia(media) {
     let bytes;
     if (item.bytes !== undefined) {
       const isBytes = item.bytes instanceof Uint8Array || Array.isArray(item.bytes);
-      if (!isBytes || (Array.isArray(item.bytes) && !item.bytes.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255))) fail(`Media item ${i + 1} bytes must be a byte array.`);
-      if (item.bytes.byteLength > MAX_MEDIA_BYTES) fail(`Each custom media image must be no larger than 12 MB.`);
+      if (!isBytes) fail(`Media item ${i + 1} bytes must be a byte array.`);
+      if (item.bytes.length > MAX_MEDIA_BYTES) fail(`Each custom media image must be no larger than 12 MB.`);
+      if (Array.isArray(item.bytes) && !item.bytes.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255)) fail(`Media item ${i + 1} bytes must be a byte array.`);
       bytes = Buffer.from(item.bytes);
     } else {
       const info = await fs.stat(item.path);
@@ -204,7 +205,27 @@ export async function uninstallTheme(installation) {
     if (stripped.trimEnd() === backup.toString('utf8').trimEnd()) output = backup;
   }
   await atomicWrite(installation.stylePath, output);
-  return { removed: true, stylePath: installation.stylePath };
+  // Only remove hash-verified companions referenced by the removed theme.
+  // Preserve files referenced by restored CSS, modified files, and unknown assets.
+  const removedAssets = [], warnings = [];
+  const assetRoot = path.join(path.dirname(installation.stylePath), 'github-skins-assets');
+  const names = new Set([...current.matchAll(/github-skins-assets\/(user-media-([a-f0-9]{10})\.(?:png|jpe?g|webp|gif))/g)].map(match => match[1]));
+  for (const name of names) {
+    if (output.toString('utf8').includes(name)) continue;
+    try {
+      if ((await fs.lstat(assetRoot)).isSymbolicLink()) { warnings.push('Companion directory is a link; cleanup skipped.'); break; }
+      const file = path.join(assetRoot, name);
+      const info = await fs.lstat(file);
+      if (!info.isFile() || info.isSymbolicLink()) continue;
+      const hash = createHash('sha256').update(await fs.readFile(file)).digest('hex').slice(0, 10);
+      if (!name.startsWith(`user-media-${hash}.`)) { warnings.push(`Preserved modified companion: ${name}`); continue; }
+      await fs.unlink(file);
+      removedAssets.push(name);
+    } catch (error) {
+      if (error.code !== 'ENOENT') warnings.push(`Could not remove companion ${name}: ${error.message}`);
+    }
+  }
+  return { removed: true, stylePath: installation.stylePath, removedAssets, warnings };
 }
 
 export async function getStatus(installation) {

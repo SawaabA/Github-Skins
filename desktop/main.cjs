@@ -87,7 +87,8 @@ async function registerActions() {
       buttons: ['Cancel', 'Restore appearance'], defaultId: 0, cancelId: 0,
     });
     if (response !== 1) return { ok: false, message: 'No changes made.' };
-    return { ...await installer.uninstallTheme(installation), message: 'Original appearance restored. Reopen GitHub Desktop.' };
+    const result = await installer.uninstallTheme(installation);
+    return { ...result, message: `Original appearance restored. Reopen GitHub Desktop.${result.warnings?.length ? ' ' + result.warnings.join(' ') : ''}` };
   }, true);
 }
 

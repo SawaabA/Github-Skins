@@ -47,6 +47,8 @@ test('install backs up original once, installs validated theme/media, reports st
   assert.equal(removed.removed, true);
   assert.match(await fs.readFile(installation.stylePath, 'utf8'), /user addition/);
   assert.doesNotMatch(await fs.readFile(installation.stylePath, 'utf8'), new RegExp(MARKER_BEGIN));
+  assert.equal(removed.removedAssets.length, 1);
+  await assert.rejects(fs.access(path.join(result.assetRoot, removed.removedAssets[0])));
 });
 
 test('invalid media and settings are rejected before renderer or backup changes', async (t) => {
@@ -100,8 +102,32 @@ test('media byte arrays are checked before allocation; each image may be up to 1
   const result = await installTheme({ installation, media, themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public', 'assets', 'ember-bloom.png') });
   assert.equal(result.installed, true);
   const second = await fakeInstall(path.join(dir, 'second'));
+  const oversized = new Array(12 * 1024 * 1024 + 1);
+  Object.defineProperty(oversized, '0', { get() { throw new Error('Oversized array must not be traversed or copied'); } });
+  await assert.rejects(installTheme({ installation: second, media: [{ name: 'large.gif', bytes: oversized }] }), /no larger than 12 MB/);
   await assert.rejects(installTheme({ installation: second, media: [{ name: 'bad.gif', type: 'image/gif', bytes: [71,73,70,56,57,97,256] }], themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public', 'assets', 'ember-bloom.png') }), /byte array/);
   await assert.rejects(installTheme({ installation: second, media: [{ name: 'large.gif', type: 'image/gif', bytes: validGif(12 * 1024 * 1024 + 1) }], themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public', 'assets', 'ember-bloom.png') }), /no larger than 12 MB/);
+});
+
+test('restore preserves modified, unknown, and still-referenced companion files', async (t) => {
+  const dir = await tempDir(t); const installation = await fakeInstall(dir);
+  const args = { installation, themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public', 'assets', 'ember-bloom.png'), media: [{ name: 'x.png', bytes: png }] };
+  const result = await installTheme(args);
+  const name = (await fs.readdir(result.assetRoot)).find(name => name.startsWith('user-media-'));
+  const file = path.join(result.assetRoot, name);
+  await fs.writeFile(file, 'user modification');
+  const unknown = path.join(result.assetRoot, 'personal.gif');
+  await fs.writeFile(unknown, 'keep');
+  const restored = await uninstallTheme(installation);
+  assert.equal(restored.warnings.length, 1);
+  assert.equal(await fs.readFile(file, 'utf8'), 'user modification');
+  assert.equal(await fs.readFile(unknown, 'utf8'), 'keep');
+  await fs.writeFile(file, png);
+  await fs.appendFile(installation.stylePath, `\n/* retain github-skins-assets/${name} */\n`);
+  await installTheme(args);
+  const second = await uninstallTheme(installation);
+  assert.deepEqual(second.removedAssets, []);
+  assert.deepEqual(await fs.readFile(file), png);
 });
 
 test('setting bounds fail early and a failed asset write rolls back the new backup', async (t) => {
