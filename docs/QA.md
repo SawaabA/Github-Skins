@@ -39,6 +39,33 @@ package creation, checksum generation, and artifact upload in
 https://github.com/SawaabA/Github-Skins/actions/runs/45723167264.
 This is build verification on Mac runners, not interactive Mac theme testing.
 
+### Packaged Windows follow-up — 2026-11-26
+
+Tested local `Skin-Studio-0.2.0-beta.2-win-x64-Portable.exe` on the existing
+Windows account with GitHub Desktop 3.7.0 (not a clean-machine test).
+
+- PASS: packaged UI launches, detects GitHub Desktop and loads three saved GIFs.
+- PASS: Apply refuses while GitHub Desktop is running, with a quit-first message.
+- PASS: after closing GitHub Desktop, Apply installs Ember Bloom and three GIFs;
+  reopening GitHub Desktop displays the theme colors and all three companions.
+  Sizes were 110/170/170 px; positions were (0,95), (52,100), (100,100).
+- PASS: packaged Restore confirmation completes. The restored renderer.css and
+  original backup both have SHA-256
+  `834179CCEDE46108558854807CB2A3A2E84EDE2267BCA56C5019E2CFE93BD361`.
+  The asset directory retains only ember-bloom.png; the three generated GIF
+  copies were removed, while the studio's saved media remains available.
+- FAIL (exact preview parity): comparison at 1204 x 827 shows Ember Bloom's
+  image background in the preview but not the installed app. Companion placement
+  appears close after calibration, but layout/text/icon differences remain.
+  This is a visual comparison, not a pixel-difference measurement. The installed
+  branch name differs from the preview's static example, and the preview omits
+  GitHub Desktop's empty-state illustration and some controls.
+- Still unverified: changing order/scale/drag controls through all cases,
+  all other themes and Custom Lab, Setup installation, clean Windows, actual
+  Mac execution/signatures, and signing/notarization.
+
+Do not promote this build as having exact preview parity or complete Windows QA.
+
 | Platform / case | Result (blank / pass / fail) | Version, notes, evidence |
 | --- | --- | --- |
 | Windows: package with `npm run package:win`; inspect expected installer and unpacked output in `release/` |  |  |
