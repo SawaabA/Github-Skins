@@ -85,7 +85,7 @@ Do not promote this build as having exact preview parity or complete Windows QA.
   Do not count the earlier beta.2 GUI tests as verification of beta.3.
 - Setup installation/uninstallation and clean-machine testing remain NOT RUN.
   An existing powered-off Windows 11 VirtualBox VM was found, without snapshots;
-  permission to snapshot/boot it was requested. Its cleanliness is not established.
+  permission to snapshot/boot it was refused. Do not touch this VM. Its cleanliness is not established.
 - Exact pixel parity, macOS runtime/signature testing, and signed distribution
   remain unverified. No final release has been published.
 
@@ -105,6 +105,27 @@ Do not promote this build as having exact preview parity or complete Windows QA.
 | macOS Intel: build/package, install, launch, install/restore a theme, and check Gatekeeper/signature behavior on a real Intel Mac |  |  |
 | macOS Apple silicon: build/package, install, launch, install/restore a theme, and check Gatekeeper/signature behavior on a real Apple silicon Mac |  |  |
 | macOS: confirm the resource patch's signature impact and document any launch warnings or required user steps |  |  |
+
+### Beta.4 follow-up (2026-11-27)
+
+- Repository dropdown root cause identified in installed GitHub Desktop 3.7.0 renderer code:
+  `#foldout-container` is fixed-positioned but nested inside `.toolbar-dropdown`.
+  Its height is `calc(100% - <toolbar-bottom>px)`. Skin backdrop filters on that
+  element and its toolbar ancestor create a containing block smaller than the
+  viewport. Removed those filters; retained colors. Added a CSS regression test.
+- Installed Hello Kitty skin was still missing the earlier beta.3 foldout rules.
+  This change is not applied to the user's installation automatically.
+- Saved presets implemented with IndexedDB, transaction-completion checks, local
+  image copies, validation, and load/delete confirmation. No automatic install.
+- Automated tests: 20 pass. Astro check: zero errors/warnings/hints; static build passes.
+- Windows beta.4 Setup and Portable built unsigned; SHA256SUMS regenerated.
+  Package source comparison verifies 29 files and beta.4 version in win-unpacked.
+  This does not verify installer execution or GUI behavior.
+- Actual dropdown click, saved preset UI/restart persistence, precise preview
+  comparison, Setup install/uninstall, and clean-machine tests: NOT RUN for beta.4.
+  Native desktop control remains disconnected. Do not treat source-level tests as GUI verification.
+- Current Mac build/runtime/signature tests remain pending; no signing credentials
+  or real Mac are available. Mac support remains experimental, not release-ready.
 
 Release decision: ____________________  Reviewer: ____________________  Date: ____________________
 

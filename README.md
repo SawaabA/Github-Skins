@@ -1,12 +1,13 @@
 # GitHub Desktop Skin Reactor
 
-Skin Studio is a local Electron app for choosing and installing visual themes for GitHub Desktop. Version `0.2.0-beta.3` is a prerelease: packaging and platform behavior still need hands-on verification. It modifies GitHub Desktop's installed renderer resources, so keep a backup and expect to reinstall a skin after GitHub Desktop updates.
+Skin Studio is a local Electron app for choosing and installing visual themes for GitHub Desktop. Version `0.2.0-beta.4` is a prerelease: packaging and platform behavior still need hands-on verification. It modifies GitHub Desktop's installed renderer resources, so keep a backup and expect to reinstall a skin after GitHub Desktop updates.
 
 ## What’s included
 
 - Ten themes: Ember Bloom, Violet Static, Acid Moss, Paper Signal, Hello Kitty Pop, Sakura Night, Mint Choco, Moon Jelly, Glass Prism, and Custom Lab.
 - Custom Lab controls for colors, surfaces, glass strength, typography, corners, and gradient.
 - Up to three PNG, JPEG, WebP, or animated GIF companions (12 MB each), with ordering, individual scale, and free placement in the workspace.
+- Up to 20 named, device-local saved presets, including theme controls, preview dimensions, and companion files/order/size/placement. Loading replaces the draft only; Apply remains a separate action. Deleting a preset leaves the current draft and installed skin unchanged.
 - A live calibrated preview. It is a simplified recreation of GitHub Desktop, not a pixel-perfect or guaranteed representation of the installed app.
 - A Windows installer and a macOS package are intended build outputs. macOS remains experimental and requires testing on real Macs.
 

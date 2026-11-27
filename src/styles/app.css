@@ -1071,6 +1071,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--color-focus
 .color-controls label, .creator-selects label { font-size: 10px; }
 .creator-selects select { font-size: 11px; padding-inline: 6px; }
 .mac-traffic { display: none; gap: 7px; padding-right: 8px; }
+.saved-presets { display: grid; gap: 10px; padding: 12px; margin: 0 0 16px; border: 1px solid var(--color-rule); border-radius: 8px; min-width: 0; }
+.saved-presets legend { font-size: 13px; padding: 0 5px; }
+.saved-presets label { display: grid; gap: 5px; font-size: 11px; }
+.saved-presets input, .saved-presets select { width: 100%; min-width: 0; padding: 8px; color: inherit; background: #1d2124; border: 1px solid var(--color-rule); border-radius: 5px; }
+.saved-presets small, .saved-presets p { font-size: 10px; line-height: 1.6; margin: 0; }
+.preset-actions { display: flex; gap: 8px; }
+.preset-actions button { flex: 1; }
 .mac-traffic i { width: 11px; height: 11px; border-radius: 50%; background: #fb625c; }
 .mac-traffic i:nth-child(2) { background: #f6bf4f; }
 .mac-traffic i:nth-child(3) { background: #34c84a; }

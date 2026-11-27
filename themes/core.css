@@ -125,7 +125,8 @@ body.theme-dark #desktop-app-title-bar,
 body.theme-dark #desktop-app-toolbar {
   background: var(--skin-toolbar) !important;
   border-color: var(--skin-line) !important;
-  backdrop-filter: blur(var(--skin-blur)) saturate(130%);
+  /* Nested fixed-position foldouts must stay relative to the viewport. */
+  backdrop-filter: none;
 }
 
 body.theme-dark #repository,
@@ -190,7 +191,6 @@ body.theme-dark .text-field-component {
 
 body.theme-dark .popover-component,
 body.theme-dark .popover-content,
-body.theme-dark .toolbar-dropdown,
 body.theme-dark dialog,
 body.theme-dark .dialog-content,
 body.theme-dark .dialog-header,
@@ -199,6 +199,13 @@ body.theme-dark #app-menu-foldout {
   background-color: var(--skin-panel-strong) !important;
   border-color: var(--skin-line) !important;
   backdrop-filter: blur(var(--skin-dialog-blur)) saturate(135%);
+}
+
+/* A filter here makes the viewport-sized repository picker use toolbar height. */
+body.theme-dark .toolbar-dropdown {
+  background-color: var(--skin-panel-strong) !important;
+  border-color: var(--skin-line) !important;
+  backdrop-filter: none;
 }
 
 /* Repository/branch pickers are foldouts, not popover components. */
