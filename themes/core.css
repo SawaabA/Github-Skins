@@ -9,6 +9,7 @@ body.theme-dark {
   --box-border-contrast-color: var(--skin-line-strong);
   --box-border-accent-color: var(--skin-accent);
   --box-selected-background-color: var(--skin-selection);
+  --box-selected-text-color: var(--skin-text);
   --box-hover-background-color: var(--skin-hover);
   --box-selected-active-background-color: var(--skin-accent);
   --box-selected-active-text-color: var(--skin-accent-ink);
@@ -54,9 +55,13 @@ body.theme-dark {
 }
 
 body.theme-dark,
-body.theme-dark #desktop-app-container,
-body.theme-dark #desktop-app-chrome {
+body.theme-dark #desktop-app-container {
   background: var(--skin-background, var(--skin-canvas)) !important;
+}
+
+/* The chrome covers the container; an opaque fill here hides its image layer. */
+body.theme-dark #desktop-app-chrome {
+  background: transparent !important;
 }
 
 body.theme-dark,
@@ -194,6 +199,32 @@ body.theme-dark #app-menu-foldout {
   background-color: var(--skin-panel-strong) !important;
   border-color: var(--skin-line) !important;
   backdrop-filter: blur(var(--skin-dialog-blur)) saturate(135%);
+}
+
+/* Repository/branch pickers are foldouts, not popover components. */
+body.theme-dark #foldout-container .foldout {
+  --background-color: var(--skin-panel-strong);
+  --text-color: var(--skin-text);
+  --text-secondary-color: var(--skin-muted);
+  --list-item-selected-background-color: var(--skin-selection);
+  --list-item-selected-active-background-color: var(--skin-accent);
+  --list-item-selected-active-text-color: var(--skin-accent-ink);
+  background: var(--skin-panel-strong) !important;
+  color: var(--skin-text) !important;
+  border-color: var(--skin-line) !important;
+}
+
+body.theme-dark #foldout-container .filter-field-row,
+body.theme-dark #foldout-container .filter-list-group-header {
+  background: var(--skin-panel-strong) !important;
+  color: var(--skin-muted) !important;
+  border-color: var(--skin-line) !important;
+}
+
+body.theme-dark #foldout-container .list-item.selected {
+  --text-color: var(--skin-text);
+  --text-secondary-color: var(--skin-text);
+  color: var(--skin-text) !important;
 }
 
 body.theme-dark dialog,

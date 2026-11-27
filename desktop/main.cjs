@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, protocol, net, session, dialog, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net, session, dialog, Menu, shell } = require('electron');
+const { closeBeforeApply } = require('./lifecycle.cjs');
 const path = require('node:path');
 const { createAssetHandler } = require('./assets.cjs');
 const { execFile } = require('node:child_process');
@@ -51,11 +52,10 @@ async function registerActions() {
   installer = await import('./installer.mjs');
   handle('skin:status', async () => {
     const installation = await installer.discoverInstallation();
-    return { ...await installer.getStatus(installation), platform: process.platform,
+    return { ...await installer.getStatus(installation), running: await githubIsRunning(), platform: process.platform,
       warning: process.platform === 'darwin' ? 'macOS theme installation is experimental: modifying the app bundle affects its code signature.' : undefined };
   });
   handle('skin:apply', async (settings, media) => {
-    if (await githubIsRunning()) throw new Error('Quit GitHub Desktop before applying a theme, then reopen it afterward.');
     if (!settings || !Array.isArray(media) || media.length > 3) throw new Error('Invalid theme request.');
     const installation = await installer.discoverInstallation();
     if (process.platform === 'darwin') {
@@ -67,6 +67,23 @@ async function registerActions() {
       });
       if (response !== 1) return { ok: false, message: 'No changes made.' };
     }
+    const closed = await closeBeforeApply({
+      isRunning: githubIsRunning,
+      confirm: async () => (await dialog.showMessageBox(mainWindow, {
+        type: 'question', title: 'Close GitHub Desktop & Apply',
+        message: 'Close GitHub Desktop to apply this theme?',
+        detail: 'Finish any Git operation first. Skin Studio will request a normal quit, never force-close the app. Your repositories stay unchanged. Use Reopen after applying.',
+        buttons: ['Cancel', 'Close & Apply'], defaultId: 0, cancelId: 0,
+      })).response === 1,
+      requestClose: async () => {
+        if (process.platform === 'win32') {
+          await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "Get-Process -Name GitHubDesktop -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow() }"], { windowsHide: true, timeout: 15000 });
+        } else {
+          await run('/usr/bin/osascript', ['-e', 'tell application "GitHub Desktop" to quit'], { timeout: 15000 });
+        }
+      },
+    });
+    if (!closed) return { ok: false, message: 'Cancelled. Your installed theme is unchanged.' };
     const companions = media.map((item, index) => ({ name: item?.name, type: item?.type, bytes: item?.bytes,
       size: settings.sizes?.[index] ?? 170,
       x: settings.positions?.[index]?.x ?? [8, 50, 92][index],
@@ -77,6 +94,13 @@ async function registerActions() {
       assetSource: path.join(resourceRoot, app.isPackaged ? 'assets' : 'public/assets', 'ember-bloom.png'),
     });
     return { ...result, message: 'Theme applied. Open GitHub Desktop and select Dark appearance to see it.' };
+  }, true);
+  handle('skin:reopen', async () => {
+    const installation = await installer.discoverInstallation();
+    const target = process.platform === 'win32' ? path.join(installation.appRoot, 'GitHubDesktop.exe') : installation.appRoot;
+    const error = await shell.openPath(target);
+    if (error) throw new Error(error);
+    return { message: 'GitHub Desktop opened. Themes use its Dark appearance setting.' };
   }, true);
   handle('skin:restore', async () => {
     if (await githubIsRunning()) throw new Error('Quit GitHub Desktop before restoring its original appearance.');

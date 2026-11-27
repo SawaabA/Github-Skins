@@ -66,6 +66,29 @@ Windows account with GitHub Desktop 3.7.0 (not a clean-machine test).
 
 Do not promote this build as having exact preview parity or complete Windows QA.
 
+### Beta.3 workflow and theme fixes — 2026-11-26
+
+- Added confirmed graceful close-and-apply with a bounded shutdown wait. Cancellation
+  and timeout leave the theme unchanged; no forced process termination is used.
+- Added Reopen and separate selected/installed theme labels. Draft edits remain
+  distinct from the installed theme, even when the preset names match.
+- Removed the opaque chrome background that obscured Ember Bloom's image layer.
+- Added explicit repository/branch foldout surfaces, selected-row text, and filter
+  styling. This addresses the Current repository picker theme gap.
+- Automated verification: 16 tests pass, including four graceful-shutdown cases;
+  Astro check reports no errors, warnings, or hints.
+- Windows beta.3 Setup and Portable packages built successfully (unsigned, local
+  compression level 3). `scripts/verify-package.mjs` confirms 29 bundled files
+  and version match the final source; release checksums were regenerated.
+- New GUI verification is BLOCKED: computer-use lost its native pipe connection
+  (`The system cannot find the file specified`) and remained unavailable after reset.
+  Do not count the earlier beta.2 GUI tests as verification of beta.3.
+- Setup installation/uninstallation and clean-machine testing remain NOT RUN.
+  An existing powered-off Windows 11 VirtualBox VM was found, without snapshots;
+  permission to snapshot/boot it was requested. Its cleanliness is not established.
+- Exact pixel parity, macOS runtime/signature testing, and signed distribution
+  remain unverified. No final release has been published.
+
 | Platform / case | Result (blank / pass / fail) | Version, notes, evidence |
 | --- | --- | --- |
 | Windows: package with `npm run package:win`; inspect expected installer and unpacked output in `release/` |  |  |

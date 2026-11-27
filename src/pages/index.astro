@@ -193,16 +193,22 @@ const previewThemeCss = themes.map(theme => {
             </div>
           </fieldset>
 
+          <div class="theme-status" aria-live="polite">
+            <p>Selected: <strong data-selected-theme>Ember Bloom</strong></p>
+            <p>Installed: <strong data-installed-theme>Checking…</strong></p>
+            <small>Preview edits are drafts until you apply them.</small>
+          </div>
           <button class="install-button" type="submit" data-install-button>Apply to GitHub Desktop</button>
+          <button class="restore-button" type="button" data-reopen disabled>Reopen GitHub Desktop</button>
           <button class="restore-button" type="button" data-restore>Restore original appearance</button>
-          <p class="form-status" data-form-status role="status">Close GitHub Desktop before applying. A backup is kept for restoration.</p>
+          <p class="form-status" data-form-status role="status">Apply keeps a backup. If GitHub Desktop is open, we’ll ask before closing it.</p>
         </form>
       </aside>
     </main>
 
     <script>
-      type NativeResult = { ok: boolean; message: string; warning?: string; installed?: boolean; version?: string; platform?: string };
-      declare global { interface Window { skinStudio?: { platform: string; status(): Promise<NativeResult>; restore(): Promise<NativeResult>; apply(settings: Record<string, unknown>, media: Array<{name: string; type: string; bytes: number[]}>): Promise<NativeResult> } } }
+      type NativeResult = { ok: boolean; message: string; warning?: string; installed?: boolean; theme?: string; running?: boolean; version?: string; platform?: string };
+      declare global { interface Window { skinStudio?: { platform: string; status(): Promise<NativeResult>; restore(): Promise<NativeResult>; reopen(): Promise<NativeResult>; apply(settings: Record<string, unknown>, media: Array<{name: string; type: string; bytes: number[]}>): Promise<NativeResult> } } }
       const choices = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')];
       const previewFrame = document.querySelector<HTMLDivElement>('[data-preview-frame]')!;
       const preview = document.querySelector<HTMLDivElement>('[data-preview]')!;
@@ -329,6 +335,7 @@ const previewThemeCss = themes.map(theme => {
         activeTheme = id;
         preview.dataset.theme = id;
         title.textContent = choice.dataset.themeName ?? id;
+        document.querySelector<HTMLElement>('[data-selected-theme]')!.textContent = choice.dataset.themeName ?? id;
         description.textContent = choice.dataset.themeDescription ?? '';
         choices.forEach((choice) => choice.setAttribute('aria-checked', String(choice.dataset.themeChoice === id)));
         creator.hidden = id !== 'custom-lab';
@@ -510,16 +517,33 @@ const previewThemeCss = themes.map(theme => {
       } catch { /* Ignore an obsolete saved draft. */ }
       const connection = document.querySelector<HTMLElement>('[data-connection]')!;
       const restoreButton = document.querySelector<HTMLButtonElement>('[data-restore]')!;
+      const reopenButton = document.querySelector<HTMLButtonElement>('[data-reopen]')!;
+      const installedTheme = document.querySelector<HTMLElement>('[data-installed-theme]')!;
+      let nativeBusy = false;
+      let githubRunning = false;
+      const applyLabel = () => githubRunning ? 'Close GitHub Desktop & Apply' : 'Apply to GitHub Desktop';
       const checkNative = async () => {
         if (!window.skinStudio) { connection.textContent = 'Preview mode'; status.textContent = 'Open the Skin Studio desktop app to apply or restore skins.'; installButton.disabled = true; restoreButton.disabled = true; return; }
         try {
           const result = await window.skinStudio.status();
+          githubRunning = Boolean(result.running);
+          installedTheme.textContent = !result.ok ? 'Unavailable' : result.installed ? (choices.find(c => c.dataset.themeChoice === result.theme)?.dataset.themeName ?? result.theme ?? 'Unknown theme') : 'Original GitHub Desktop';
+          reopenButton.disabled = !result.ok || nativeBusy;
+          if (!nativeBusy) installButton.textContent = applyLabel();
           connection.textContent = result.ok ? `GitHub Desktop${result.version ? ` ${result.version}` : ''} detected` : 'GitHub Desktop not found';
           installButton.disabled = !result.ok; restoreButton.disabled = !result.ok || !result.installed;
           if (result.message || result.warning) status.textContent = [result.message, result.warning].filter(Boolean).join(' ');
         } catch { connection.textContent = 'Detection unavailable'; installButton.disabled = true; restoreButton.disabled = true; status.textContent = 'Could not check GitHub Desktop. Reopen Skin Studio to try again.'; }
       };
       void checkNative();
+      window.addEventListener('focus', () => { if (!nativeBusy) void checkNative(); });
+      reopenButton.addEventListener('click', async () => {
+        if (!window.skinStudio || nativeBusy) return;
+        nativeBusy = true; reopenButton.disabled = true;
+        try { const result = await window.skinStudio.reopen(); status.textContent = result.message; }
+        catch (error) { status.textContent = error instanceof Error ? error.message : 'Could not reopen GitHub Desktop.'; }
+        finally { nativeBusy = false; await checkNative(); }
+      });
       void (async () => {
         try {
           const database = await mediaDatabase;
@@ -534,9 +558,11 @@ const previewThemeCss = themes.map(theme => {
         } catch { /* Draft media storage is optional. */ }
       })();
       restoreButton.addEventListener('click', async () => {
-        if (!window.skinStudio) return;
+        if (!window.skinStudio || nativeBusy) return;
+        nativeBusy = true; installButton.disabled = true; reopenButton.disabled = true;
         restoreButton.disabled = true;
-        try { const result = await window.skinStudio.restore(); await checkNative(); status.textContent = result.message; } catch (error) { status.textContent = error instanceof Error ? error.message : 'Restoration failed.'; restoreButton.disabled = false; }
+        try { const result = await window.skinStudio.restore(); status.textContent = result.message; } catch (error) { status.textContent = error instanceof Error ? error.message : 'Restoration failed.'; }
+        finally { nativeBusy = false; await checkNative(); }
       });
 
       fullscreenButton.addEventListener('click', () => {
@@ -554,10 +580,13 @@ const previewThemeCss = themes.map(theme => {
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (nativeBusy) return;
+        nativeBusy = true;
+        reopenButton.disabled = true; restoreButton.disabled = true;
         installButton.disabled = true;
         installButton.setAttribute('aria-busy', 'true');
         installButton.textContent = 'Installing skin…';
-        status.textContent = 'Backing up and patching GitHub Desktop.';
+        status.textContent = 'Checking GitHub Desktop. Confirm closing it if prompted.';
         const settings: Record<string, unknown> = Object.fromEntries(new FormData(form));
         delete settings.media;
         settings.theme = activeTheme;
@@ -573,9 +602,10 @@ const previewThemeCss = themes.map(theme => {
         } catch (error) {
           status.textContent = error instanceof Error ? error.message : 'The skin could not be installed.';
         } finally {
-          installButton.disabled = false;
+          nativeBusy = false;
+          await checkNative();
           installButton.removeAttribute('aria-busy');
-          installButton.textContent = 'Apply to GitHub Desktop';
+          installButton.textContent = applyLabel();
         }
       });
     </script>
