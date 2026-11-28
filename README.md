@@ -1,6 +1,6 @@
 # GitHub Desktop Skin Reactor
 
-Skin Studio is a local Electron app for choosing and installing visual themes for GitHub Desktop. Version `0.2.0-beta.4` is a prerelease: packaging and platform behavior still need hands-on verification. It modifies GitHub Desktop's installed renderer resources, so keep a backup and expect to reinstall a skin after GitHub Desktop updates.
+Skin Studio is a local Electron app for choosing and installing visual themes for GitHub Desktop. Version `0.2.0-beta.5` is a prerelease: packaging and platform behavior still need hands-on verification. It modifies GitHub Desktop's installed renderer resources, so keep a backup and expect to reinstall a skin after GitHub Desktop updates.
 
 ## What’s included
 

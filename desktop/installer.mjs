@@ -66,10 +66,16 @@ export async function discoverInstallation({ platform = process.platform, localA
 
 function removeBlock(content, begin, end) {
   const start = content.indexOf(begin);
-  if (start < 0) return content;
+  const firstEnd = content.indexOf(end);
+  if (start < 0) {
+    if (firstEnd >= 0) fail(`Skin end marker '${end}' exists without its begin marker; refusing to rewrite stylesheet.`);
+    return content;
+  }
+  if (firstEnd >= 0 && firstEnd < start) fail('Skin end marker occurs before its begin marker; refusing to rewrite stylesheet.');
   if (content.indexOf(begin, start + begin.length) >= 0) fail(`Multiple skin markers '${begin}' found; refusing to rewrite stylesheet.`);
   const finish = content.indexOf(end, start + begin.length);
   if (finish < 0) fail(`Skin marker '${begin}' exists without its end marker; refusing to rewrite stylesheet.`);
+  if (content.indexOf(end, finish + end.length) >= 0) fail(`Multiple skin end markers '${end}' found; refusing to rewrite stylesheet.`);
   const afterEnd = finish + end.length;
   const before = content.slice(0, start).replace(/[\r\n]+$/, '');
   const after = content.slice(afterEnd).replace(/^[\r\n]+/, '');
@@ -195,9 +201,9 @@ export async function installTheme({ installation, settings = {}, media = [], th
 export async function uninstallTheme(installation) {
   if (!installation?.stylePath) fail('A discovered installation is required.');
   const current = await fs.readFile(installation.stylePath, 'utf8');
+  const stripped = removeAllBlocks(current);
   const installed = current.includes(MARKER_BEGIN) || current.includes(LEGACY_BEGIN);
   if (!installed) return { removed: false, stylePath: installation.stylePath };
-  const stripped = removeAllBlocks(current);
   const backupPath = `${installation.stylePath}.github-skins-backup`;
   let output = Buffer.from(`${stripped.trimEnd()}\n`, 'utf8');
   if (await exists(backupPath)) {

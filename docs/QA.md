@@ -127,6 +127,25 @@ Do not promote this build as having exact preview parity or complete Windows QA.
 - Current Mac build/runtime/signature tests remain pending; no signing credentials
   or real Mac are available. Mac support remains experimental, not release-ready.
 
+### Beta.5 audit (2026-11-28)
+
+- Fixed stale native-status responses and button re-enabling during operations;
+  background status refresh no longer overwrites operation result messages.
+- Draft and preset writes now share a transaction-completion helper that reports
+  quota/abort failures. A delayed startup draft read cannot resurrect media after
+  the user edits/removes it. Apply snapshots positions before reading image bytes.
+- Reject empty uploads, sparse preset data, orphan/reversed/duplicate stylesheet
+  end markers. Restore rechecks whether GitHub Desktop reopened during confirmation.
+- Added all-ten-theme simulated install/restore coverage with three distinct GIF
+  header fixtures, ordering, sizes, positions, companion cleanup, and original-byte
+  restoration. These are filesystem tests, not decoded-image or visual tests.
+- 27 automated tests pass. Native desktop-control connection still unavailable;
+  actual dropdown, preset persistence UI, Setup, clean Windows, preview parity,
+  and real Mac runtime/signature verification are still outstanding.
+- Final build: zero Astro errors/warnings/hints. Windows beta.5 Setup and Portable
+  built unsigned; checksums regenerated; 29 packaged files and version match source.
+- User's VM and current GitHub Desktop skin were not touched. No release published.
+
 Release decision: ____________________  Reviewer: ____________________  Date: ____________________
 
 Do not mark a platform ready based on packaging alone. The macOS package is experimental while it modifies signed app resources, and signing/notarization credentials are not available.

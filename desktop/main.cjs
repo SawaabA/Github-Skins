@@ -111,6 +111,7 @@ async function registerActions() {
       buttons: ['Cancel', 'Restore appearance'], defaultId: 0, cancelId: 0,
     });
     if (response !== 1) return { ok: false, message: 'No changes made.' };
+    if (await githubIsRunning()) throw new Error('GitHub Desktop reopened while confirming Restore. Quit it and try again. No theme was changed.');
     const result = await installer.uninstallTheme(installation);
     return { ...result, message: `Original appearance restored. Reopen GitHub Desktop.${result.warnings?.length ? ' ' + result.warnings.join(' ') : ''}` };
   }, true);

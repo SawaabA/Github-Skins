@@ -25,3 +25,11 @@ test('preset rejects incompatible and malformed snapshots', () => {
     const p = snapshot(); mutate(p); assert.throws(() => validatePreset(p, ['custom-lab']));
   }
 });
+
+test('preset rejects sparse arrays and empty image data', () => {
+  for (const mutate of [p => { delete p.settings.values[0]; },
+    p => { p.files = new Array(1); p.settings.scales = ['170']; p.settings.positions = [{x: 50, y: 50}]; },
+    p => { p.files = [new File([], 'empty.gif', {type: 'image/gif'})]; p.settings.scales = ['170']; p.settings.positions = [{x: 50, y: 50}]; }]) {
+    const p = snapshot(); mutate(p); assert.throws(() => validatePreset(p, ['custom-lab']));
+  }
+});
