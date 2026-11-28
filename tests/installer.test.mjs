@@ -7,6 +7,43 @@ import { discoverInstallation, getStatus, installTheme, uninstallTheme, MARKER_B
 
 const repo = path.resolve(import.meta.dirname, '..');
 const png = Buffer.from([137,80,78,71,13,10,26,10,1,2,3]);
+
+test('every theme installs three ordered companions and restores original bytes', async t => {
+  const dir = await tempDir(t); const installation = await fakeInstall(dir);
+  const original = await fs.readFile(installation.stylePath);
+  const themeRoot = path.join(repo, 'themes');
+  const themes = (await fs.readdir(themeRoot)).filter(name => name.endsWith('.css') && name !== 'core.css');
+  assert.equal(themes.length, 10);
+  for (const file of themes) {
+    const theme = file.slice(0, -4);
+    const result = await installTheme({installation, settings: {theme}, themeRoot,
+      assetSource: path.join(repo, 'public/assets/ember-bloom.png'),
+      media: [0, 1, 2].map(i => ({name: `${i}.gif`, type: 'image/gif', bytes: Buffer.from(`GIF89a${i}`), size: [110, 230, 290][i], x: [0, 50, 100][i], y: [100, 50, 0][i]}))});
+    const css = await fs.readFile(installation.stylePath, 'utf8');
+    assert.equal((await getStatus(installation)).theme, theme);
+    for (let i = 0; i < 3; i++) {
+      assert.ok(css.includes(`--skin-companion-size-${i + 1}: ${[110, 230, 290][i]}px;`));
+      assert.ok(css.includes(`--skin-companion-x-${i + 1}: ${[0, 50, 100][i]}%;`));
+    }
+    const names = [...css.matchAll(/--skin-companion-\d: url\("\.\/github-skins-assets\/([^"\)]+)"\)/g)].map(match => match[1]);
+    assert.equal(names.length, 3);
+    for (let i = 0; i < 3; i++) assert.equal(await fs.readFile(path.join(result.assetRoot, names[i]), 'utf8'), `GIF89a${i}`);
+    const removed = await uninstallTheme(installation);
+    assert.equal(removed.removedAssets.length, 3);
+    assert.deepEqual(await fs.readFile(installation.stylePath), original);
+  }
+});
+
+test('orphan, reversed, and duplicate end markers fail without writing', async t => {
+  const dir = await tempDir(t); const installation = await fakeInstall(dir);
+  for (const content of [MARKER_END, `${MARKER_END}\n${MARKER_BEGIN}`, `${MARKER_BEGIN}\nx\n${MARKER_END}\n${MARKER_END}`]) {
+    await fs.writeFile(installation.stylePath, content);
+    await assert.rejects(uninstallTheme(installation), /marker/);
+    await assert.rejects(installTheme({installation, themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public/assets/ember-bloom.png')}), /marker/);
+    assert.equal(await fs.readFile(installation.stylePath, 'utf8'), content);
+    await assert.rejects(fs.access(`${installation.stylePath}.github-skins-backup`));
+  }
+});
 async function tempDir(t) { const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'skin-installer-')); t.after(() => fs.rm(dir, { recursive: true, force: true })); return dir; }
 async function fakeInstall(dir, platform = 'win32') {
   const resourceRoot = path.join(dir, 'resources', 'app');
@@ -47,6 +84,8 @@ test('install backs up original once, installs validated theme/media, reports st
   assert.equal(removed.removed, true);
   assert.match(await fs.readFile(installation.stylePath, 'utf8'), /user addition/);
   assert.doesNotMatch(await fs.readFile(installation.stylePath, 'utf8'), new RegExp(MARKER_BEGIN));
+  assert.equal(removed.removedAssets.length, 1);
+  await assert.rejects(fs.access(path.join(result.assetRoot, removed.removedAssets[0])));
 });
 
 test('invalid media and settings are rejected before renderer or backup changes', async (t) => {
@@ -100,8 +139,32 @@ test('media byte arrays are checked before allocation; each image may be up to 1
   const result = await installTheme({ installation, media, themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public', 'assets', 'ember-bloom.png') });
   assert.equal(result.installed, true);
   const second = await fakeInstall(path.join(dir, 'second'));
+  const oversized = new Array(12 * 1024 * 1024 + 1);
+  Object.defineProperty(oversized, '0', { get() { throw new Error('Oversized array must not be traversed or copied'); } });
+  await assert.rejects(installTheme({ installation: second, media: [{ name: 'large.gif', bytes: oversized }] }), /no larger than 12 MB/);
   await assert.rejects(installTheme({ installation: second, media: [{ name: 'bad.gif', type: 'image/gif', bytes: [71,73,70,56,57,97,256] }], themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public', 'assets', 'ember-bloom.png') }), /byte array/);
   await assert.rejects(installTheme({ installation: second, media: [{ name: 'large.gif', type: 'image/gif', bytes: validGif(12 * 1024 * 1024 + 1) }], themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public', 'assets', 'ember-bloom.png') }), /no larger than 12 MB/);
+});
+
+test('restore preserves modified, unknown, and still-referenced companion files', async (t) => {
+  const dir = await tempDir(t); const installation = await fakeInstall(dir);
+  const args = { installation, themeRoot: path.join(repo, 'themes'), assetSource: path.join(repo, 'public', 'assets', 'ember-bloom.png'), media: [{ name: 'x.png', bytes: png }] };
+  const result = await installTheme(args);
+  const name = (await fs.readdir(result.assetRoot)).find(name => name.startsWith('user-media-'));
+  const file = path.join(result.assetRoot, name);
+  await fs.writeFile(file, 'user modification');
+  const unknown = path.join(result.assetRoot, 'personal.gif');
+  await fs.writeFile(unknown, 'keep');
+  const restored = await uninstallTheme(installation);
+  assert.equal(restored.warnings.length, 1);
+  assert.equal(await fs.readFile(file, 'utf8'), 'user modification');
+  assert.equal(await fs.readFile(unknown, 'utf8'), 'keep');
+  await fs.writeFile(file, png);
+  await fs.appendFile(installation.stylePath, `\n/* retain github-skins-assets/${name} */\n`);
+  await installTheme(args);
+  const second = await uninstallTheme(installation);
+  assert.deepEqual(second.removedAssets, []);
+  assert.deepEqual(await fs.readFile(file), png);
 });
 
 test('setting bounds fail early and a failed asset write rolls back the new backup', async (t) => {

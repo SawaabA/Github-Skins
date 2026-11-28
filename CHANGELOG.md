@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-beta.2 — 2026-11-25
+
+- Reject oversized companion byte arrays before traversing or copying them.
+- Restore removes unchanged, hash-verified companions referenced by the removed theme; modified, unknown, and still-referenced files are preserved.
+- Surface companion cleanup warnings in the desktop UI.
+- Generate and upload SHA-256 checksums in each CI packaging job.
+- Verified development UI launch outside the restricted execution sandbox with three saved companions. Packaged runtime, clean Windows, and real Mac validation remain outstanding.
+
 ## 0.2.0-beta.1 — 2026-11-25
 
 First Electron desktop beta draft.

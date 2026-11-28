@@ -5,4 +5,5 @@ contextBridge.exposeInMainWorld('skinStudio', Object.freeze({
   status: () => ipcRenderer.invoke('skin:status'),
   apply: (settings, media) => ipcRenderer.invoke('skin:apply', settings, media),
   restore: () => ipcRenderer.invoke('skin:restore'),
+  reopen: () => ipcRenderer.invoke('skin:reopen'),
 }));

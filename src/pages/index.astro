@@ -150,6 +150,18 @@ const previewThemeCss = themes.map(theme => {
         </div>
 
         <form data-install-form>
+          <fieldset class="saved-presets">
+            <legend>Saved presets</legend>
+            <label>Name <input data-preset-name maxlength="60" placeholder="My cozy setup" /></label>
+            <button class="restore-button" type="button" data-preset-save>Save as new preset</button>
+            <label>Your presets <select data-preset-list><option value="">No saved presets</option></select></label>
+            <div class="preset-actions">
+              <button class="restore-button" type="button" data-preset-load disabled>Load draft</button>
+              <button class="restore-button" type="button" data-preset-delete disabled>Delete</button>
+            </div>
+            <small>Stored on this device, including images. Loading does not apply.</small>
+            <p data-preset-status role="status"></p>
+          </fieldset>
           <label class="file-drop" for="media-file" data-file-drop>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
               <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
@@ -193,16 +205,24 @@ const previewThemeCss = themes.map(theme => {
             </div>
           </fieldset>
 
+          <div class="theme-status" aria-live="polite">
+            <p>Selected: <strong data-selected-theme>Ember Bloom</strong></p>
+            <p>Installed: <strong data-installed-theme>Checking…</strong></p>
+            <small>Preview edits are drafts until you apply them.</small>
+          </div>
           <button class="install-button" type="submit" data-install-button>Apply to GitHub Desktop</button>
+          <button class="restore-button" type="button" data-reopen disabled>Reopen GitHub Desktop</button>
           <button class="restore-button" type="button" data-restore>Restore original appearance</button>
-          <p class="form-status" data-form-status role="status">Close GitHub Desktop before applying. A backup is kept for restoration.</p>
+          <p class="form-status" data-form-status role="status">Apply keeps a backup. If GitHub Desktop is open, we’ll ask before closing it.</p>
         </form>
       </aside>
     </main>
 
     <script>
-      type NativeResult = { ok: boolean; message: string; warning?: string; installed?: boolean; version?: string; platform?: string };
-      declare global { interface Window { skinStudio?: { platform: string; status(): Promise<NativeResult>; restore(): Promise<NativeResult>; apply(settings: Record<string, unknown>, media: Array<{name: string; type: string; bytes: number[]}>): Promise<NativeResult> } } }
+      import { validatePreset } from '../lib/presets.mjs';
+      import { commitStoreWrite, nativeButtons } from '../lib/storage.mjs';
+      type NativeResult = { ok: boolean; message: string; warning?: string; installed?: boolean; theme?: string; running?: boolean; version?: string; platform?: string };
+      declare global { interface Window { skinStudio?: { platform: string; status(): Promise<NativeResult>; restore(): Promise<NativeResult>; reopen(): Promise<NativeResult>; apply(settings: Record<string, unknown>, media: Array<{name: string; type: string; bytes: number[]}>): Promise<NativeResult> } } }
       const choices = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')];
       const previewFrame = document.querySelector<HTMLDivElement>('[data-preview-frame]')!;
       const preview = document.querySelector<HTMLDivElement>('[data-preview]')!;
@@ -242,6 +262,8 @@ const previewThemeCss = themes.map(theme => {
       const heightInput = document.querySelector<HTMLInputElement>('[data-preview-height]')!;
       const platformInput = document.querySelector<HTMLSelectElement>('[data-preview-platform]')!;
       const customControls = [customSurface, customAccent, customText, gradientStart, gradientEnd, gradientDirection, customGlass, customCorners, customFont];
+      const captureSettings = () => ({ theme: activeTheme, values: customControls.map(control => control.value), scales: [...selectedScales], positions: selectedPositions.map(position => ({...position})), width: widthInput.value, height: heightInput.value, platform: platformInput.value });
+      let draftMediaChanged = false;
       const saveSettings = () => {
         try { localStorage.setItem('skin-studio-settings', JSON.stringify({ theme: activeTheme, values: customControls.map(control => control.value), scales: selectedScales, positions: selectedPositions, width: widthInput.value, height: heightInput.value, platform: platformInput.value })); } catch { /* Storage can be unavailable in restricted sessions. */ }
       };
@@ -250,12 +272,13 @@ const previewThemeCss = themes.map(theme => {
         request.onupgradeneeded = () => request.result.createObjectStore('media');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('Close other Skin Studio windows to restore draft storage.'));
       });
       const persistMedia = async () => {
+        const files = [...selectedFiles];
         try {
           const database = await mediaDatabase;
-          const transaction = database.transaction('media', 'readwrite');
-          transaction.objectStore('media').put(selectedFiles, 'files');
+          await commitStoreWrite(database, 'media', (store: IDBObjectStore) => store.put(files, 'files'));
         } catch { status.textContent = 'Your images are available for this session. Local draft storage is unavailable.'; }
       };
 
@@ -329,6 +352,7 @@ const previewThemeCss = themes.map(theme => {
         activeTheme = id;
         preview.dataset.theme = id;
         title.textContent = choice.dataset.themeName ?? id;
+        document.querySelector<HTMLElement>('[data-selected-theme]')!.textContent = choice.dataset.themeName ?? id;
         description.textContent = choice.dataset.themeDescription ?? '';
         choices.forEach((choice) => choice.setAttribute('aria-checked', String(choice.dataset.themeChoice === id)));
         creator.hidden = id !== 'custom-lab';
@@ -346,6 +370,7 @@ const previewThemeCss = themes.map(theme => {
       }));
 
       const syncFiles = (announce = true) => {
+        if (announce) draftMediaChanged = true;
         mediaUrls.forEach((url) => URL.revokeObjectURL(url));
         mediaUrls = selectedFiles.map((file) => URL.createObjectURL(file));
         selectedFiles.forEach((file, index) => {
@@ -446,7 +471,7 @@ const previewThemeCss = themes.map(theme => {
         const incoming = [...(fileInput.files ?? [])];
         fileInput.value = '';
         if (!incoming.length) return;
-        if (incoming.some(file => !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > 12 * 1024 * 1024)) { status.textContent = 'Choose PNG, JPEG, WebP or GIF files under 12 MB each.'; return; }
+        if (incoming.some(file => !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size === 0 || file.size > 12 * 1024 * 1024)) { status.textContent = 'Choose non-empty PNG, JPEG, WebP or GIF files up to 12 MB each.'; return; }
         if (selectedFiles.length + incoming.length > 3) { status.textContent = 'Three companions fit in a workspace. Remove one before adding more.'; return; }
         selectedFiles.push(...incoming);
         selectedScales = selectedFiles.map((_, index) => selectedScales[index] ?? '170');
@@ -483,6 +508,7 @@ const previewThemeCss = themes.map(theme => {
       const finishDrag = () => { draggingIndex = null; handleLayer.classList.remove('is-dragging'); };
       handleLayer.addEventListener('pointerup', finishDrag);
       handleLayer.addEventListener('pointercancel', finishDrag);
+      handleLayer.addEventListener('lostpointercapture', finishDrag);
       customControls.forEach((control) => control.addEventListener('input', () => { syncCustomTheme(); saveSettings(); }));
 
       const syncPreviewScale = () => {
@@ -510,22 +536,126 @@ const previewThemeCss = themes.map(theme => {
       } catch { /* Ignore an obsolete saved draft. */ }
       const connection = document.querySelector<HTMLElement>('[data-connection]')!;
       const restoreButton = document.querySelector<HTMLButtonElement>('[data-restore]')!;
-      const checkNative = async () => {
-        if (!window.skinStudio) { connection.textContent = 'Preview mode'; status.textContent = 'Open the Skin Studio desktop app to apply or restore skins.'; installButton.disabled = true; restoreButton.disabled = true; return; }
+      const reopenButton = document.querySelector<HTMLButtonElement>('[data-reopen]')!;
+      const installedTheme = document.querySelector<HTMLElement>('[data-installed-theme]')!;
+      let nativeBusy = false;
+      let githubRunning = false;
+      let statusRequest = 0;
+      const applyLabel = () => githubRunning ? 'Close GitHub Desktop & Apply' : 'Apply to GitHub Desktop';
+      const checkNative = async (announce = false) => {
+        const request = ++statusRequest;
+        if (!window.skinStudio) { connection.textContent = 'Preview mode'; installedTheme.textContent = 'Not connected'; if (announce) status.textContent = 'Open the Skin Studio desktop app to apply or restore skins.'; installButton.disabled = true; restoreButton.disabled = true; reopenButton.disabled = true; return; }
         try {
           const result = await window.skinStudio.status();
+          if (request !== statusRequest) return;
+          githubRunning = Boolean(result.running);
+          installedTheme.textContent = !result.ok ? 'Unavailable' : result.installed ? (choices.find(c => c.dataset.themeChoice === result.theme)?.dataset.themeName ?? result.theme ?? 'Unknown theme') : 'Original GitHub Desktop';
+          const buttons = nativeButtons(result, nativeBusy);
+          reopenButton.disabled = buttons.reopenDisabled;
+          if (!nativeBusy) installButton.textContent = applyLabel();
           connection.textContent = result.ok ? `GitHub Desktop${result.version ? ` ${result.version}` : ''} detected` : 'GitHub Desktop not found';
-          installButton.disabled = !result.ok; restoreButton.disabled = !result.ok || !result.installed;
-          if (result.message || result.warning) status.textContent = [result.message, result.warning].filter(Boolean).join(' ');
-        } catch { connection.textContent = 'Detection unavailable'; installButton.disabled = true; restoreButton.disabled = true; status.textContent = 'Could not check GitHub Desktop. Reopen Skin Studio to try again.'; }
+          installButton.disabled = buttons.applyDisabled; restoreButton.disabled = buttons.restoreDisabled;
+          if (announce && (result.message || result.warning)) status.textContent = [result.message, result.warning].filter(Boolean).join(' ');
+        } catch { if (request !== statusRequest) return; connection.textContent = 'Detection unavailable'; installedTheme.textContent = 'Unavailable'; installButton.disabled = true; restoreButton.disabled = true; reopenButton.disabled = true; if (announce) status.textContent = 'Could not check GitHub Desktop. Reopen Skin Studio to try again.'; }
       };
-      void checkNative();
+      void checkNative(true);
+      type Preset = { version: number; id: string; name: string; settings: ReturnType<typeof captureSettings>; files: File[] };
+      const presetName = document.querySelector<HTMLInputElement>('[data-preset-name]')!;
+      const presetList = document.querySelector<HTMLSelectElement>('[data-preset-list]')!;
+      const presetStatus = document.querySelector<HTMLElement>('[data-preset-status]')!;
+      const presetSave = document.querySelector<HTMLButtonElement>('[data-preset-save]')!;
+      const presetLoad = document.querySelector<HTMLButtonElement>('[data-preset-load]')!;
+      const presetDelete = document.querySelector<HTMLButtonElement>('[data-preset-delete]')!;
+      let presets: Preset[] = [];
+      let presetBusy = false;
+      const presetDatabase = new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('skin-studio-presets', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('presets', { keyPath: 'id' });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('Close other Skin Studio windows and try again.'));
+      });
+      const presetControls = () => {
+        presetSave.disabled = presetBusy;
+        presetLoad.disabled = presetDelete.disabled = presetBusy || !presetList.value;
+        presetList.disabled = presetBusy;
+      };
+      const renderPresets = (selected = presetList.value) => {
+        presetList.replaceChildren(new Option(presets.length ? 'Choose a preset' : 'No saved presets', ''));
+        presets.forEach(preset => presetList.add(new Option(preset.name, preset.id)));
+        presetList.value = selected;
+        presetControls();
+      };
+      // Resolve writes only when the transaction commits (including quota errors).
+      const writePreset = async (preset: Preset | string) => {
+        const database = await presetDatabase;
+        await commitStoreWrite(database, 'presets', (store: IDBObjectStore) => {
+          if (typeof preset === 'string') store.delete(preset); else store.add(preset);
+        });
+      };
+      const presetTask = async (action: () => Promise<void>) => {
+        if (presetBusy) return;
+        presetBusy = true; presetControls();
+        try { await action(); }
+        catch (error) { presetStatus.textContent = error instanceof Error ? error.message : 'Preset storage is unavailable.'; }
+        finally { presetBusy = false; presetControls(); }
+      };
+      void presetTask(async () => {
+        const database = await presetDatabase;
+        presets = await new Promise<Preset[]>((resolve, reject) => {
+          const request = database.transaction('presets').objectStore('presets').getAll();
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        renderPresets();
+      });
+      presetList.addEventListener('change', presetControls);
+      presetSave.addEventListener('click', () => void presetTask(async () => {
+        const name = presetName.value.trim();
+        if (!name) throw new Error('Give your preset a name first.');
+        if (presets.length >= 20) throw new Error('You have 20 presets. Delete one before saving another.');
+        const preset: Preset = { version: 1, id: crypto.randomUUID(), name, settings: captureSettings(), files: [...selectedFiles] };
+        validatePreset(preset, choices.map(choice => choice.dataset.themeChoice));
+        await writePreset(preset);
+        presets.push(preset); renderPresets(preset.id);
+        presetStatus.textContent = `Saved “${name}” with ${preset.files.length} images.`;
+      }));
+      presetLoad.addEventListener('click', () => void presetTask(async () => {
+        const preset = presets.find(item => item.id === presetList.value);
+        if (!preset) return;
+        validatePreset(preset, choices.map(choice => choice.dataset.themeChoice));
+        if (!window.confirm(`Load “${preset.name}”? This replaces your current draft, not the installed theme.`)) return;
+        const settings = preset.settings;
+        draftMediaChanged = true;
+        customControls.forEach((control, index) => { control.value = settings.values[index]; });
+        selectedFiles = [...preset.files]; selectedScales = [...settings.scales];
+        selectedPositions = settings.positions.map(position => ({...position}));
+        widthInput.value = settings.width; heightInput.value = settings.height; platformInput.value = settings.platform;
+        setTheme(settings.theme); syncFiles(false); syncPreviewScale(); saveSettings();
+        presetName.value = preset.name;
+        presetStatus.textContent = `Loaded “${preset.name}” into the preview. Apply when ready.`;
+      }));
+      presetDelete.addEventListener('click', () => void presetTask(async () => {
+        const preset = presets.find(item => item.id === presetList.value);
+        if (!preset || !window.confirm(`Delete saved preset “${preset.name}”? Your current draft and installed theme will stay unchanged.`)) return;
+        await writePreset(preset.id);
+        presets = presets.filter(item => item.id !== preset.id); renderPresets('');
+        presetStatus.textContent = 'Preset deleted. Your current draft is unchanged.';
+      }));
+      window.addEventListener('focus', () => { if (!nativeBusy) void checkNative(); });
+      reopenButton.addEventListener('click', async () => {
+        if (!window.skinStudio || nativeBusy) return;
+        nativeBusy = true; ++statusRequest; reopenButton.disabled = true; installButton.disabled = true; restoreButton.disabled = true;
+        try { const result = await window.skinStudio.reopen(); status.textContent = result.message; }
+        catch (error) { status.textContent = error instanceof Error ? error.message : 'Could not reopen GitHub Desktop.'; }
+        finally { nativeBusy = false; await checkNative(); }
+      });
       void (async () => {
         try {
           const database = await mediaDatabase;
           const request = database.transaction('media').objectStore('media').get('files');
           request.onsuccess = () => {
-            if (selectedFiles.length || !Array.isArray(request.result)) return;
+            if (draftMediaChanged || selectedFiles.length || !Array.isArray(request.result)) return;
             selectedFiles = request.result.filter((file: unknown): file is File => file instanceof File).slice(0, 3);
             selectedScales = selectedFiles.map((_, index) => selectedScales[index] ?? '170');
             selectedPositions = selectedFiles.map((_, index) => selectedPositions[index] ?? {...defaultPositions[index]});
@@ -534,9 +664,11 @@ const previewThemeCss = themes.map(theme => {
         } catch { /* Draft media storage is optional. */ }
       })();
       restoreButton.addEventListener('click', async () => {
-        if (!window.skinStudio) return;
+        if (!window.skinStudio || nativeBusy) return;
+        nativeBusy = true; ++statusRequest; installButton.disabled = true; reopenButton.disabled = true;
         restoreButton.disabled = true;
-        try { const result = await window.skinStudio.restore(); await checkNative(); status.textContent = result.message; } catch (error) { status.textContent = error instanceof Error ? error.message : 'Restoration failed.'; restoreButton.disabled = false; }
+        try { const result = await window.skinStudio.restore(); status.textContent = result.message; } catch (error) { status.textContent = error instanceof Error ? error.message : 'Restoration failed.'; }
+        finally { nativeBusy = false; await checkNative(); }
       });
 
       fullscreenButton.addEventListener('click', () => {
@@ -554,16 +686,20 @@ const previewThemeCss = themes.map(theme => {
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (nativeBusy) return;
+        nativeBusy = true;
+        ++statusRequest;
+        reopenButton.disabled = true; restoreButton.disabled = true;
         installButton.disabled = true;
         installButton.setAttribute('aria-busy', 'true');
         installButton.textContent = 'Installing skin…';
-        status.textContent = 'Backing up and patching GitHub Desktop.';
+        status.textContent = 'Checking GitHub Desktop. Confirm closing it if prompted.';
         const settings: Record<string, unknown> = Object.fromEntries(new FormData(form));
         delete settings.media;
         settings.theme = activeTheme;
         settings.customCanvas = gradientStart.value;
         settings.sizes = selectedScales.map(Number);
-        settings.positions = selectedPositions;
+        settings.positions = selectedPositions.map(position => ({...position}));
         try {
           if (!window.skinStudio) throw new Error('Open the desktop app to apply this skin.');
           const media = await Promise.all(selectedFiles.map(async file => ({name: file.name, type: file.type, bytes: Array.from(new Uint8Array(await file.arrayBuffer()))})));
@@ -573,9 +709,10 @@ const previewThemeCss = themes.map(theme => {
         } catch (error) {
           status.textContent = error instanceof Error ? error.message : 'The skin could not be installed.';
         } finally {
-          installButton.disabled = false;
+          nativeBusy = false;
+          await checkNative();
           installButton.removeAttribute('aria-busy');
-          installButton.textContent = 'Apply to GitHub Desktop';
+          installButton.textContent = applyLabel();
         }
       });
     </script>

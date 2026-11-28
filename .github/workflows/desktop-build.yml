@@ -2,6 +2,9 @@ name: Desktop release candidate
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - 'release/**'
   pull_request:
     paths:
       - 'desktop/**'
@@ -43,6 +46,7 @@ jobs:
       - run: npx electron-builder --${{ matrix.target }} --${{ matrix.arch }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: node scripts/checksums.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: skin-studio-${{ matrix.target }}-${{ matrix.arch }}
@@ -50,5 +54,6 @@ jobs:
             release/*.exe
             release/*.dmg
             release/*.zip
+            release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
