@@ -1,44 +1,71 @@
-# Manual QA checklist
+# Verification record
 
-Record results for each target separately. Leave a result blank until a person has run the case on the stated build and platform. For failures, note the exact steps, versions, and relevant logs or screenshots.
+Candidate: **0.2.0-beta.6** · Recorded: **2026-12-30**
 
-Build/version: ____________________  Tester: ____________________  Date: ____________________
+This record reports the checks actually performed. Earlier beta records remain in Git history.
 
-## Automated verification
+## Automated checks
 
-Recorded on 2026-11-25 for `0.2.0-beta.1`:
-
-- `npm run build`: pass; Astro diagnostics reported 0 errors, 0 warnings, and 0 hints.
-- `npm test`: pass; 11 tests passed, 0 failed.
-- `npm audit --omit=dev`: pass; 0 vulnerabilities reported.
-- `npm run package:win`: pass; distinct Setup and Portable x64 artifacts generated.
-- `node scripts/checksums.mjs`: pass; SHA-256 checksums generated for both Windows artifacts.
-
-These checks do not replace the manual platform and clean-machine cases below.
-
-Local UI smoke-test note: this managed Windows workspace blocks Electron's
-AppContainer sandbox from traversing the project directory, producing an
-`electron.exe` breakpoint before a window opens. This is an environment
-permission failure, not a renderer or installer test result; verify the
-packaged executable on a normal clean Windows account before release.
-
-| Platform / case | Result (blank / pass / fail) | Version, notes, evidence |
+| Check | Result | Scope |
 | --- | --- | --- |
-| Windows: package with `npm run package:win`; inspect expected installer and unpacked output in `release/` |  |  |
-| Windows: install on a clean machine/account; launch Skin Studio |  |  |
-| Windows: install a theme; confirm stylesheet/resources and GitHub Desktop launch |  |  |
-| Windows: restore/uninstall; confirm original stylesheet is restored and companion resources are removed safely |  |  |
-| Windows: repeat install/restore and test after a GitHub Desktop update or version change |  |  |
-| Themes: select each of the nine presets and Custom Lab; verify UI updates and installation targets the selected theme |  |  |
-| Custom Lab: change every supported color, gradient, typography, corner, and glass control; verify live preview and installed CSS |  |  |
-| GIF companions: add one, two, and three valid GIFs; verify animation in preview and installed app |  |  |
-| Companion controls: verify ordering, each size/scale, and free placement; restart GitHub Desktop and check persistence |  |  |
-| Companion files: verify PNG, JPEG, WebP, and GIF; reject unsupported files and files above 12 MB each |  |  |
-| Preview: compare with the actual GitHub Desktop window at calibrated dimensions; document differences (preview is an approximation) |  |  |
-| macOS Intel: build/package, install, launch, install/restore a theme, and check Gatekeeper/signature behavior on a real Intel Mac |  |  |
-| macOS Apple silicon: build/package, install, launch, install/restore a theme, and check Gatekeeper/signature behavior on a real Apple silicon Mac |  |  |
-| macOS: confirm the resource patch's signature impact and document any launch warnings or required user steps |  |  |
+| Regression suite | PASS: 27 tests | Installer/discovery, all ten themes, media validation/order/size/placement, exact stylesheet restoration, conservative asset cleanup, offline protocol, storage transactions, lifecycle, malformed presets/markers, toolbar layout rules |
+| Astro check/build | PASS: 0 errors, 0 warnings, 0 hints | Static production interface and icon generation |
+| Isolated source desktop integration | PASS: 10 checks | Real Electron renderer, sandboxed preload, protocol, local storage, and production IPC handlers against a disposable installation |
+| Packaged-resource desktop integration | PASS: same 10 checks | Loads production code from `app.asar` and its external themes/assets with the package's Electron version; OS actions simulated |
+| Packaged-file comparison | PASS: 33 files and beta.6 version | Source/build, external themes/assets, MIT license, and both font license notices match unpacked Windows output |
+| Windows packaging and hashes | PASS | Separate unsigned Setup/Portable executables generated; SHA256SUMS contains exactly the two beta.6 artifacts |
+| Dependency lock synchronization | PASS | Previously floating fonts/TypeScript dependencies pinned; lock-only offline npm operation reported no vulnerabilities |
 
-Release decision: ____________________  Reviewer: ____________________  Date: ____________________
+## Desktop integration details
 
-Do not mark a platform ready based on packaging alone. The macOS package is experimental while it modifies signed app resources, and signing/notarization credentials are not available.
+Run `npm run test:desktop` on Windows after building. The harness creates a new
+profile and fake GitHub Desktop installation beneath ignored `test-results/`.
+It loads the production desktop entrypoint, exercises the renderer through
+Electron's testing APIs, and leaves the existing user's Studio profile untouched.
+
+Verified cases:
+
+1. Offline page/assets and secure preload load; Node `require` is unavailable to the renderer.
+2. All ten theme choices update the preview draft.
+3. Three valid GIFs with different aspect ratios render; ordering, individual size, and position controls retain their values.
+4. A named preset and copied GIF files survive renderer reload; loading it restores the saved draft.
+5. Submitting the actual form calls production IPC and writes the theme/three GIFs into the fixture. Restore recovers the original stylesheet byte for byte and removes all three unchanged companion files.
+6. Cancelling close/apply leaves the fixture unchanged; confirming exercises the graceful-close and reopen paths.
+7. Deleting the saved preset preserves the current draft.
+8. Malformed saved draft settings fall back safely without breaking companion controls.
+9. The renderer emits no console errors, including font/content-policy failures.
+10. A repository-foldout fixture with GitHub Desktop's nested fixed-position structure retains viewport-sized geometry under the shared theme CSS. This checks layout mechanics, not a real repository-picker interaction.
+
+OS process detection/closing, native dialog responses, and reopening are stubbed.
+The test cannot close or launch the user's actual GitHub Desktop. Valid images are
+generated locally for testing; no external character assets are used.
+
+`node scripts/launch.mjs scripts/smoke-desktop.cjs --packaged` repeats these cases
+against `release/win-unpacked/resources/app.asar` and its external resources,
+using the same Electron version as the package. This checks packaged contents;
+it does not execute the NSIS Setup or Portable wrapper.
+
+## Manual and platform checks still outstanding
+
+| Case | Status |
+| --- | --- |
+| Beta.6 actual GitHub Desktop theme/GIF appearance and repository dropdown | NOT RUN; native desktop-control tools unavailable in this session |
+| Exact preview comparison at matched dimensions | NOT ESTABLISHED; preview is a recreation |
+| Setup installation/uninstallation on a fresh Windows account or machine | NOT RUN |
+| Portable wrapper launch on a fresh Windows machine | NOT RUN |
+| GitHub Desktop update/reapply behavior | NOT RUN for this candidate |
+| Real Intel Mac theme/apply/restore/signature behavior | NOT RUN |
+| Real Apple silicon Mac theme/apply/restore/signature behavior | NOT RUN |
+| Signing/notarization | Unavailable; Windows builds unsigned, Mac support experimental |
+
+The user prohibited use of their VirtualBox VM. It was not booted or changed.
+The current installed GitHub Desktop skin and unrelated applications were not modified.
+
+Earlier beta.2 testing on this account showed real theme/GIF rendering and
+hash-exact Restore. Those historical checks do not certify beta.6's real-app UI.
+
+## Release classification
+
+**Windows beta candidate.** Keep the release marked prerelease and list the
+remaining manual cases. A supported stable Windows/macOS release is not established
+by these results. Actions remains disabled; builds were produced locally.

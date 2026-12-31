@@ -2,15 +2,6 @@ name: Desktop release candidate
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'desktop/**'
-      - 'src/**'
-      - 'themes/**'
-      - 'tests/**'
-      - 'package*.json'
-      - 'electron-builder.yml'
-      - '.github/workflows/desktop-build.yml'
 
 permissions:
   contents: read
@@ -40,9 +31,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - if: runner.os == 'Windows'
+        run: npm run test:desktop
       - run: npx electron-builder --${{ matrix.target }} --${{ matrix.arch }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - if: runner.os == 'Windows'
+        run: npm run verify:package
+      - run: node scripts/checksums.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: skin-studio-${{ matrix.target }}-${{ matrix.arch }}
@@ -50,5 +46,6 @@ jobs:
             release/*.exe
             release/*.dmg
             release/*.zip
+            release/SHA256SUMS.txt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
