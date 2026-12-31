@@ -528,6 +528,11 @@ const previewThemeCss = themes.map(theme => {
       try {
         const saved = JSON.parse(localStorage.getItem('skin-studio-settings') ?? 'null');
         if (saved) {
+          // Validate the complete snapshot before changing any live controls.
+          validatePreset({version: 1, id: 'draft', name: 'Draft', files: [], settings: {...saved, scales: [], positions: []}}, choices.map(choice => choice.dataset.themeChoice));
+          if (!Array.isArray(saved.scales) || saved.scales.length > 3 || !Array.isArray(saved.positions) || saved.positions.length !== saved.scales.length ||
+            !saved.scales.every((size: unknown) => ['110', '170', '230', '290'].includes(String(size))) ||
+            !saved.positions.every((position: {x: number; y: number}) => position && [position.x, position.y].every(value => Number.isFinite(value) && value >= 0 && value <= 100))) throw new Error('Invalid saved draft');
           customControls.forEach((control, index) => { if (saved.values?.[index]) control.value = saved.values[index]; });
           selectedScales = saved.scales ?? []; selectedPositions = saved.positions ?? [];
           widthInput.value = saved.width ?? '962'; heightInput.value = saved.height ?? '661'; platformInput.value = saved.platform ?? 'win32';

@@ -25,6 +25,14 @@ for (const [source, target] of [['themes', 'themes'], ['public/assets', 'assets'
   }
 }
 const sourceVersion = JSON.parse(await fs.readFile('package.json', 'utf8')).version;
+for (const [source, target] of [
+  ['LICENSE', 'LICENSE.skin-studio.txt'],
+  ['node_modules/@fontsource-variable/manrope/LICENSE', 'licenses/Manrope-OFL.txt'],
+  ['node_modules/@fontsource-variable/syne/LICENSE', 'licenses/Syne-OFL.txt'],
+]) {
+  if (!(await fs.readFile(path.join(root, '..', target))).equals(await fs.readFile(source))) throw new Error(`Missing or stale license: ${target}`);
+  checked++;
+}
 const packagedVersion = JSON.parse(extractFile(archive, 'package.json')).version;
 if (sourceVersion !== packagedVersion) throw new Error('Packaged version does not match source');
 console.log(`Verified ${checked} packaged files and version ${sourceVersion}. This does not verify GUI behavior.`);

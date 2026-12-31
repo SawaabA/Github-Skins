@@ -13,6 +13,13 @@ extraResources:
   - from: public/assets
     to: assets
 asar: true
+extraFiles:
+  - from: LICENSE
+    to: LICENSE.skin-studio.txt
+  - from: node_modules/@fontsource-variable/manrope/LICENSE
+    to: licenses/Manrope-OFL.txt
+  - from: node_modules/@fontsource-variable/syne/LICENSE
+    to: licenses/Syne-OFL.txt
 artifactName: Skin-Studio-${version}-${os}-${arch}.${ext}
 win:
   icon: build/icon.ico

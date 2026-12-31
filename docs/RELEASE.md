@@ -1,30 +1,55 @@
-# Release notes and gates
+# Skin Studio 0.2.0-beta.6
 
-## 0.2.0-beta.1
+Release candidate prepared on **2026-12-30**. Distribution remains a **prerelease**.
 
-Status: draft prerelease. Windows packaging and automated verification are complete; do not publish until the required manual QA entries in [QA.md](QA.md), real-device macOS testing, and signing review are completed.
+## Included
 
-### Highlights
+- Ten visual starting points, including Custom Lab.
+- Three GIF/image companions with ordering, individual size, and free placement.
+- Twenty device-local saved presets with companion files and settings.
+- Close-and-apply confirmation, Reopen, selected/installed labels, and original-appearance restoration.
+- Windows x64 Setup and Portable packages, with SHA-256 checksums.
+- A rewritten README with an actual app screenshot and setup/troubleshooting guidance.
 
-- Electron desktop app; Astro compiles static UI assets only, with no runtime Astro server.
-- IPC-backed installer patches GitHub Desktop's `resources/app/renderer.css` and places companion resources alongside the app resources.
-- Ten themes, including a configurable Custom Lab and a live, calibrated but simplified GitHub Desktop preview.
-- Up to three PNG, JPEG, WebP, or animated GIF companions, with ordering, individual scale, and free placement.
-- Windows and macOS packaging commands are provided; the macOS path is experimental.
+## Changes in this candidate
 
-### Known limitations
+- Recover from malformed saved drafts before changing live controls.
+- Emit fonts as local assets instead of data URLs blocked by the desktop content policy.
+- Add isolated Electron integration checks for rendering, storage, and IPC, including preset persistence after reload and install/restore with three valid GIFs.
+- Pin floating font/TypeScript dependencies and record the Node requirement.
+- Make packaging Actions manual-only; reduce optional artifact retention to one day.
+- Generate checksums only for the current version, excluding older local betas.
+- Remove unused glass styles and obsolete design logs. Retain the legacy PowerShell installer and actively imported root styles.
 
-- The preview recreates the interface approximately. GitHub Desktop versions, window sizes, platform chrome, and user settings can affect the installed appearance.
-- GitHub Desktop updates may replace patched files. Reinstalling the selected skin may be necessary.
-- Patching resources inside a macOS app bundle invalidates its existing code signature. Expect Gatekeeper warnings or launch restrictions; signed and notarized release credentials are unavailable. Do not describe the macOS package as signed, notarized, or production-ready.
-- macOS Intel and Apple silicon behavior has not been established until real-device QA is recorded.
-- Local Windows installer packaging is a release gate and must be confirmed before distribution.
-- The current local Windows artifacts are unsigned. SmartScreen and installer launch behavior must be checked on a clean Windows account before distribution.
+## Verification and limitations
 
-### Build outputs
+The [QA record](QA.md) distinguishes filesystem, isolated desktop, packaged-resource, and hands-on tests. Disposable-installation tests do not establish every real GitHub Desktop layout is correct.
 
-Run the package scripts from the repository root. Expected outputs are under `release/`. Check the actual files and install each target build on a clean test machine before publishing. Do not assume a successful build alone confirms installation, restoration, update handling, or runtime behavior.
+- Windows packages are unsigned. Clean-machine Setup install/uninstall and current real-installation visual verification remain outstanding.
+- The preview is a calibrated approximation of GitHub Desktop.
+- macOS is experimental. No real Intel/Apple silicon Mac or signing/notarization credentials were available. Mac packages are excluded from this Windows candidate; build configuration remains available.
+- Modifying a Mac app bundle can invalidate its signature. Skin Studio does not disable Gatekeeper or remove signatures.
+- Compressed `app.asar` resources are unsupported. GitHub Desktop updates may require reapplying or adapting the theme.
 
-### Publish gate
+## Reproduce the Windows release
 
-Before publishing, complete the applicable checklist in [QA.md](QA.md), record OS and app versions plus pass/fail and evidence, resolve blockers, and review the generated artifacts. Keep the release marked prerelease until that work is complete. No publishing action is part of this draft.
+```powershell
+npm.cmd ci
+npm.cmd test
+npm.cmd run build
+npm.cmd run test:desktop
+npm.cmd run package:win
+npm.cmd run verify:package
+node scripts/launch.mjs scripts/smoke-desktop.cjs --packaged
+npm.cmd run checksums
+```
+
+Expected upload files:
+
+- `Skin-Studio-0.2.0-beta.6-win-x64-Setup.exe`
+- `Skin-Studio-0.2.0-beta.6-win-x64-Portable.exe`
+- `SHA256SUMS.txt`
+
+Verify a download using `Get-FileHash <downloaded-file> -Algorithm SHA256` in PowerShell and compare it with its entry in `SHA256SUMS.txt`.
+
+Actions remains disabled. Preparing a release from these local outputs requires no workflow artifacts or Actions storage.
